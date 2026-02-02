@@ -3,7 +3,6 @@ export type UserProps = {
     name: string,
     email: string,
     hashedPassword: string,
-    goals: [],
     createdAt: string,
     updateAt: string
 }
@@ -25,7 +24,6 @@ export class User {
             name: props.name,
             email: props.email,
             hashedPassword: props.hashedPassword,
-            goals: [],
             createdAt: new Date().toISOString(),
             updateAt: new Date().toISOString()
         });
