@@ -2,24 +2,32 @@ export type UserProps = {
     id: string,
     name: string,
     email: string,
-    password: string,
+    hashedPassword: string,
+    goals: [],
     createdAt: string,
     updateAt: string
+}
+
+export type CreateUserProps = {
+    name: string,
+    email: string,
+    hashedPassword: string
 }
 
 export class User {
     private constructor(private props: UserProps)
     {}
 
-    public static create(props: UserProps): User
+    public static create(props: CreateUserProps): User
     {
         return new User({
             id: crypto.randomUUID().toString(),
             name: props.name,
             email: props.email,
-            password: props.password,
-            createdAt: props.createdAt,
-            updateAt: props.updateAt
+            hashedPassword: props.hashedPassword,
+            goals: [],
+            createdAt: new Date().toISOString(),
+            updateAt: new Date().toISOString()
         });
     }
 
@@ -43,9 +51,8 @@ export class User {
         return this.props.email;
     }
 
-    public getPassword()
-    {
-        return this.props.password;
+    public getHashedPassword() {
+        return this.props.hashedPassword;
     }
 
     public getcreatedAt()
