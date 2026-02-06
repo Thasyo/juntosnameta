@@ -4,12 +4,15 @@ export default {
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
   moduleFileExtensions: ['ts', 'js', 'json'],
-  globals: {
+  transform: {
+    transform_regex: ['ts-jest', { module: 'commonjs', esModuleInterop: true }],
+  },
+  /*globals: {
     'ts-jest': {
       tsconfig: {
         module: 'commonjs',
         esModuleInterop: true,
       },
     },
-  },
+  },*/
 };
