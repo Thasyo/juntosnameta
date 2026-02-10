@@ -1,5 +1,5 @@
 import { User } from "../../domain/user/entity/user.entity";
-import  {  genSaltSync ,  hashSync  }  from  "bcrypt-ts";
+import  {  genSaltSync ,  hashSync  }  from  "bcrypt";
 import type { UserGateway } from "../../domain/user/gateway/user.gateway";
 import type { UseCase } from "../usecase";
 
@@ -9,7 +9,9 @@ export type CreateUserInputDto = {
     password: string;
 }
 
-export type CreateUserOutputDto = void;
+export type CreateUserOutputDto = {
+    user: User | null;
+};
 
 export class CreateUserUseCase implements UseCase<CreateUserInputDto, CreateUserOutputDto>
 {
@@ -21,7 +23,7 @@ export class CreateUserUseCase implements UseCase<CreateUserInputDto, CreateUser
         return new CreateUserUseCase(userGateway);
     }
 
-    public async execute({ name, email, password } : CreateUserInputDto): Promise<void>
+    public async execute({ name, email, password } : CreateUserInputDto): Promise<CreateUserOutputDto>
     {
 
         const hashedPassword = hashSync(
@@ -35,7 +37,11 @@ export class CreateUserUseCase implements UseCase<CreateUserInputDto, CreateUser
             hashedPassword
         });
         
-        await this.userGateway.save(user);
+        const createdUser = await this.userGateway.save(user);
+
+        return {
+            user: createdUser
+        };
 
     }
 }
