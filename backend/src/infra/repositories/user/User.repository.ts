@@ -12,11 +12,18 @@ export class UserRepository implements UserGateway
         return new UserRepository(prismaClient);
     }
 
-    public async save(input: User): Promise<void>
+    public async save(input: User): Promise<User | null>
     {
         try
         {
-            await this.prismaClient.User.create({ data: input });
+            const response = await this.prismaClient.User.create({ data: input });
+
+            if(!response)
+            {
+                return null;
+            }
+            
+            return response;
         } catch(error) 
         {
             console.error(`Erro ao criar usuário: ${error}`);
