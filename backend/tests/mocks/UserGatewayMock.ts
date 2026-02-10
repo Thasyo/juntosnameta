@@ -7,10 +7,26 @@ export class UserGatewayMock implements UserGateway
     public saveCalled = false;
     public saveCalledWith: User | null = null;
 
-    async save(user: User): Promise<void>
+    async save(user: User): Promise<User | null>
     {
         this.saveCalled = true;
         this.saveCalledWith = user;
         this.users.push(user);
+        return user;
     }
+
+    async delete(id: string): Promise<void> {}
+    async update(user: User): Promise<void> {}
+    async findByEmail(email: string): Promise<User | null> {
+        return null;
+    }
+    async findById(id: string): Promise<User | null> {
+        return null;
+    }
+
+    reset(): void {
+        this.users = [];
+        this.saveCalled = false;
+        this.saveCalledWith = null;
+    }   
 }
