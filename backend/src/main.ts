@@ -1,1 +1,41 @@
-console.log("Hello world");
+import { CreateUserRoute } from "./infra/api/express/routes/user/CreateUser.express.route";
+import { UserRepository } from "./infra/repositories/user/User.repository";
+import { prisma } from "./package/prisma/prisma";
+import { CreateUserUseCase } from "./usecases/user/CreateUser.usecase";
+import { ApiExpress } from "./infra/api/express/api.express";
+
+const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
+const PORT = Number(process.env.PORT ?? 3000);
+
+async function main()
+{
+    try {
+        await prisma.$connect();
+
+        const userRepository = UserRepository.create(prisma);
+        const createUserUseCase = CreateUserUseCase.create(userRepository);
+        const createUserRoute = CreateUserRoute.create(createUserUseCase);
+
+        const api = ApiExpress.create([createUserRoute], ENV);
+        api.start(PORT);
+
+    } catch (error) {
+        console.error("Falha ao iniciar a aplicação:", error);
+        await prisma.$disconnect();
+        process.exit(1);
+    }
+}
+
+process.on("SIGINT", async () => {
+  console.log("\nEncerrando servidor...");
+  await prisma.$disconnect();
+  process.exit(0);
+});
+
+process.on("SIGTERM", async () => {
+  console.log("SIGTERM recebido. Encerrando servidor...");
+  await prisma.$disconnect();
+  process.exit(0);
+});
+
+main();
