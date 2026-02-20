@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client/extension";
 import type { UserGateway } from "../../../domain/user/gateway/user.gateway";
-import type { User } from "../../../domain/user/entity/user.entity";
+import { User } from "../../../domain/user/entity/user.entity";
 
 export class UserRepository implements UserGateway
 {
@@ -16,18 +16,31 @@ export class UserRepository implements UserGateway
     {
         try
         {
-            const response = await this.prismaClient.User.create({ data: input });
+            const response = await this.prismaClient.User.create({ data: {
+                id: input.getId(),
+                name: input.getName(),
+                email: input.getEmail(),
+                password: input.getHashedPassword(),
+                createdAt: input.getcreatedAt(),
+                updatedAt: input.getUpdateAt(),
+            }});
 
             if(!response)
             {
                 return null;
             }
             
-            return response;
-        } catch(error) 
-        {
+            return User.with({
+                id: response.id,
+                name: response.name,
+                email: response.email,
+                hashedPassword: response.password,
+                createdAt: response.createdAt,
+                updateAt: response.updatedAt
+            });
+        } catch(error) {
             console.error(`Erro ao criar usuário: ${error}`);
-            throw new Error(`Falha ao criar usuário ${input}`);
+            throw new Error(`Falha ao criar usuário: ${error instanceof Error ? error.message : error}`);
         }
     }
 
