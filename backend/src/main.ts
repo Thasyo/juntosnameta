@@ -3,6 +3,8 @@ import { UserRepository } from "./infra/repositories/user/User.repository";
 import { prisma } from "./package/prisma/prisma";
 import { CreateUserUseCase } from "./usecases/user/CreateUser.usecase";
 import { ApiExpress } from "./infra/api/express/api.express";
+import { UpdateUserUseCase } from "./usecases/user/UpdateUser.usecase";
+import { UpdateUserRoute } from "./infra/api/express/routes/user/UpdateUser.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -13,10 +15,16 @@ async function main()
         await prisma.$connect();
 
         const userRepository = UserRepository.create(prisma);
+
         const createUserUseCase = CreateUserUseCase.create(userRepository);
         const createUserRoute = CreateUserRoute.create(createUserUseCase);
+        const updateUserUseCase = UpdateUserUseCase.create(userRepository);
+        const updateUserRoute = UpdateUserRoute.create(updateUserUseCase);
 
-        const api = ApiExpress.create([createUserRoute], ENV);
+        const api = ApiExpress.create([
+          createUserRoute,
+          updateUserRoute
+        ], ENV);
         api.start(PORT);
 
     } catch (error) {
