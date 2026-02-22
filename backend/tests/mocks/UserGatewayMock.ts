@@ -4,8 +4,12 @@ import type { UserGateway } from "../../src/domain/user/gateway/user.gateway";
 export class UserGatewayMock implements UserGateway 
 {
     public users: User[] = [];
+
     public saveCalled = false;
     public saveCalledWith: User | null = null;
+
+    public updateCalled = false;
+    public updateCalledWith: User | null = null;
 
     async save(user: User): Promise<User | null>
     {
@@ -15,8 +19,16 @@ export class UserGatewayMock implements UserGateway
         return user;
     }
 
+    async update(user: User): Promise<User | null>
+    {
+        this.updateCalled = true;
+        this.updateCalledWith = user;
+        this.users.push(user);
+        return user;
+    }
+
     async delete(id: string): Promise<void> {}
-    async update(user: User): Promise<void> {}
+
     async findByEmail(email: string): Promise<User | null> {
         return null;
     }
