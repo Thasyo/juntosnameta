@@ -1,0 +1,96 @@
+import type { PrismaClient } from "@prisma/client/extension";
+import type { UserGateway } from "../../../domain/user/gateway/user.gateway";
+import { User } from "../../../domain/user/entity/user.entity";
+
+export class UserRepository implements UserGateway
+{
+    private constructor(private readonly prismaClient: PrismaClient)
+    {}
+
+    public static create(prismaClient: PrismaClient)
+    {
+        return new UserRepository(prismaClient);
+    }
+
+    public async save(input: User): Promise<User | null>
+    {
+        try
+        {
+            const response = await this.prismaClient.User.create({ data: {
+                id: input.getId(),
+                name: input.getName(),
+                email: input.getEmail(),
+                password: input.getHashedPassword(),
+                createdAt: input.getcreatedAt(),
+                updatedAt: input.getUpdateAt(),
+            }});
+
+            if(!response)
+            {
+                return null;
+            }
+            
+            return User.with({
+                id: response.id,
+                name: response.name,
+                email: response.email,
+                hashedPassword: response.password,
+                createdAt: response.createdAt,
+                updateAt: response.updatedAt
+            });
+        } catch(error) {
+            console.error(`Erro ao criar usuário: ${error}`);
+            throw new Error(`Falha ao criar usuário: ${error instanceof Error ? error.message : error}`);
+        }
+    }
+
+    public async update(user: User): Promise<User | null> 
+    {
+        try
+        {
+            const response = await this.prismaClient.User.update({
+                where: { 
+                    id: user.getId()
+                },
+                data: { 
+                    id: user.getId(),
+                    name: user.getName(),
+                    email: user.getEmail(),
+                    password: user.getHashedPassword(),
+                    createdAt: new Date(user.getcreatedAt()).toISOString(),
+                    updatedAt: new Date().toISOString()
+                }
+            });
+
+            if(!response)
+            {
+                return null;
+            }
+
+            return User.with({
+                id: response.id,
+                name: response.name,
+                email: response.email,
+                hashedPassword: response.password,
+                createdAt: response.createdAt,
+                updateAt: response.updatedAt
+            });
+        } catch(error) {
+            console.error(`Erro ao atualizar usuário: ${error}`);
+            throw new Error(`Falha ao atualizar usuário: ${error instanceof Error ? error.message : error}`);
+        }
+    }
+
+    public async delete(id: string): Promise<void> 
+    {}
+
+    public async findByEmail(email: string): Promise<User | null> 
+    {
+        return null;
+    }
+
+    public async findById(id: string): Promise<User | null> 
+    {
+        return null;
+    }
+}
