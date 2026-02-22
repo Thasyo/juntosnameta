@@ -1,0 +1,121 @@
+import type { Api } from "../api";
+import express, { type Express } from 'express';
+import cors, { type CorsOptions } from 'cors';
+import morgan, { type Options as MorganOptions } from 'morgan';
+import helmet from 'helmet';
+import type { Route } from "../express/routes/route";
+
+export class ApiExpress implements Api {
+
+    private app: Express;
+    private viewRoutes: Route[];
+
+    private constructor(routes: Route[], env: "development" | "production" = "development")
+    {
+        this.viewRoutes = routes;
+        this.app = express();
+        this.app.use(helmet({
+            frameguard: { action: "deny" },
+            hsts: env === "production"
+                ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+                : false,
+            noSniff: true,
+            hidePoweredBy: true,
+            referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+            contentSecurityPolicy: env === "production"
+                ? {
+                    directives: {
+                    defaultSrc: ["'self'"],
+                    scriptSrc: ["'self'"],
+                    styleSrc: ["'self'"],
+                    imgSrc: ["'self'", "data:"],
+                    },
+                }
+                : false,
+        }));
+        this.app.use(cors(this.buildCorsOptions(env)));
+        if (env === "development") {
+            this.app.use(morgan("dev"));
+        } else {
+            morgan.token("body", (req: express.Request) =>
+                JSON.stringify(req.body)
+            );
+            this.app.use(
+                morgan(
+                ':remote-addr :method :url :status :res[content-length] - :response-time ms - body: :body',
+                this.buildMorganOptions()
+                )
+            );
+        }
+        this.app.use(express.json({ limit: "10kb" }));
+        this.addRoutes(routes);
+    }
+
+    private buildCorsOptions(env: "development" | "production"): CorsOptions {
+        const allowedOrigins =
+        env === "production"
+            ? (process.env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean)
+            : ["http://localhost:3000", "http://localhost:5173"];
+
+        return {
+        origin: (origin, callback) => {
+            if (!origin && env === "development") return callback(null, true);
+            if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+            } else {
+            callback(new Error(`Origin ${origin} not allowed by CORS`));
+            }
+        },
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+        exposedHeaders: ["X-Total-Count"],
+        credentials: true,
+        maxAge: 86400,
+        };
+    }
+
+    private buildMorganOptions(): MorganOptions<express.Request, express.Response> {
+        return {
+        skip: (_req, res) => res.statusCode < 400,
+        stream: {
+            write: (message: string) => {
+            process.stdout.write(message);
+            },
+        },
+        };
+    }
+
+    public static create(routes: Route[], env: "development" | "production" = "development")
+    {
+        return new ApiExpress(routes, env);
+    }
+
+    private addRoutes(routes: Route[]): void
+    {
+        routes.forEach((route) => {
+            const path = route.getPath();
+            const method = route.getHttpMethod();
+            const handler = route.getHandler();
+            this.app[method](path, handler);
+        });
+    }
+
+    private listRoutes()
+    {
+        console.table(
+        this.viewRoutes.map((r) => ({
+            method: r.getHttpMethod().toUpperCase(),
+            path: r.getPath(),
+        }))
+        );
+    }
+
+    public start(port: number)
+    {
+        this.app.listen(port, () => {
+            console.log(`Servidor rodando na porta ${port}.`);
+            this.listRoutes();
+        });
+    }
+
+}
