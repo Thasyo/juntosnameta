@@ -44,8 +44,42 @@ export class UserRepository implements UserGateway
         }
     }
 
-    public async update(user: User): Promise<void> 
-    {}
+    public async update(user: User): Promise<User | null> 
+    {
+        try
+        {
+            const response = await this.prismaClient.User.update({
+                where: { 
+                    id: user.getId()
+                },
+                data: { 
+                    id: user.getId(),
+                    name: user.getName(),
+                    email: user.getEmail(),
+                    password: user.getHashedPassword(),
+                    createdAt: new Date(user.getcreatedAt()).toISOString(),
+                    updatedAt: new Date().toISOString()
+                }
+            });
+
+            if(!response)
+            {
+                return null;
+            }
+
+            return User.with({
+                id: response.id,
+                name: response.name,
+                email: response.email,
+                hashedPassword: response.password,
+                createdAt: response.createdAt,
+                updateAt: response.updatedAt
+            });
+        } catch(error) {
+            console.error(`Erro ao atualizar usuário: ${error}`);
+            throw new Error(`Falha ao atualizar usuário: ${error instanceof Error ? error.message : error}`);
+        }
+    }
 
     public async delete(id: string): Promise<void> 
     {}
