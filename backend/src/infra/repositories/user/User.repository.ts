@@ -81,8 +81,28 @@ export class UserRepository implements UserGateway
         }
     }
 
-    public async delete(id: string): Promise<void> 
-    {}
+    public async delete(id: string): Promise<boolean> 
+    {
+        try
+        {
+            const response = await this.prismaClient.User.delete({
+                where: {
+                    id: id
+                },
+            });
+
+            if(!response)
+            {
+                return false;
+            }
+
+            return true;
+
+        }catch(error) {
+            console.error(`Erro ao deletar usuário: ${error}`);
+            throw new Error(`Falha ao deletar usuário: ${error instanceof Error ? error.message : error}`);
+        }
+    }
 
     public async findByEmail(email: string): Promise<User | null> 
     {
