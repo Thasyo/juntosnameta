@@ -11,6 +11,9 @@ export class UserGatewayMock implements UserGateway
     public updateCalled = false;
     public updateCalledWith: User | null = null;
 
+    public deleteCalled: string = "";
+    public deleteCalledWith = false;
+
     async save(user: User): Promise<User | null>
     {
         this.saveCalled = true;
@@ -27,7 +30,11 @@ export class UserGatewayMock implements UserGateway
         return user;
     }
 
-    async delete(id: string): Promise<void> {}
+    async delete(id: string): Promise<boolean> {
+        this.deleteCalled = id;
+        this.deleteCalledWith = true;
+        return true;
+    }
 
     async findByEmail(email: string): Promise<User | null> {
         return null;
