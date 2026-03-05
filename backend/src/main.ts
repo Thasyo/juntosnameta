@@ -7,6 +7,8 @@ import { UpdateUserUseCase } from "./usecases/user/UpdateUser.usecase";
 import { UpdateUserRoute } from "./infra/api/express/routes/user/UpdateUser.express.route";
 import { DeleteUserUseCase } from "./usecases/user/DeleteUser.usecase";
 import { DeleteUserRoute } from "./infra/api/express/routes/user/DeleteUser.express.route";
+import { FindUserByIdUseCase } from "./usecases/user/FindUserById.usecase";
+import { FindUserByIdRoute } from "./infra/api/express/routes/user/FindUserById.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -24,11 +26,14 @@ async function main()
         const updateUserRoute = UpdateUserRoute.create(updateUserUseCase);
         const deleteUserUseCase = DeleteUserUseCase.create(userRepository);
         const deleteUserRoute = DeleteUserRoute.create(deleteUserUseCase);
+        const findUserByIdUseCase = FindUserByIdUseCase.create(userRepository);
+        const findUserByIdRoute = FindUserByIdRoute.create(findUserByIdUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
           updateUserRoute,
-          deleteUserRoute
+          deleteUserRoute,
+          findUserByIdRoute
         ], ENV);
         api.start(PORT);
 
