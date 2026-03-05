@@ -104,12 +104,34 @@ export class UserRepository implements UserGateway
         }
     }
 
-    public async findByEmail(email: string): Promise<User | null> 
+    public async findById(id: string): Promise<User | null> 
     {
-        return null;
+        try
+        {
+            const response = await this.prismaClient.User.findUnique({
+                where: { id: id }
+            });
+
+            if(!response)
+            {
+                return null;
+            }
+
+            return User.with({
+                id: response.id,
+                name: response.name,
+                email: response.email,
+                hashedPassword: response.password,
+                createdAt: response.createdAt,
+                updateAt: response.updatedAt
+            });
+        } catch(error) {
+            console.error(`Erro ao buscar usuário por ID: ${error}`);
+            throw new Error(`Falha ao tentar buscar usuário por ID: ${error instanceof Error ? error.message : error}`);
+        }
     }
 
-    public async findById(id: string): Promise<User | null> 
+    public async findByEmail(email: string): Promise<User | null> 
     {
         return null;
     }
