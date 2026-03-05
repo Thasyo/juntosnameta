@@ -1,4 +1,4 @@
-import type { User } from "../../src/domain/user/entity/user.entity";
+import { User } from "../../src/domain/user/entity/user.entity";
 import type { UserGateway } from "../../src/domain/user/gateway/user.gateway";
 
 export class UserGatewayMock implements UserGateway 
@@ -13,6 +13,9 @@ export class UserGatewayMock implements UserGateway
 
     public deleteCalled: string = "";
     public deleteCalledWith = false;
+
+    public findByIdCalled: string = "";
+    public findByIdWith = false;
 
     async save(user: User): Promise<User | null>
     {
@@ -36,10 +39,23 @@ export class UserGatewayMock implements UserGateway
         return true;
     }
 
-    async findByEmail(email: string): Promise<User | null> {
-        return null;
-    }
     async findById(id: string): Promise<User | null> {
+        
+        const user = User.with({
+            id: id,
+            name: "teste",
+            email: "teste@teste.com",
+            hashedPassword: "teste",
+            createdAt: "teste",
+            updateAt: "teste"
+        });
+
+        this.findByIdCalled = id;
+
+        return this.findByIdCalled === "" ? null : user;
+    }
+
+    async findByEmail(email: string): Promise<User | null> {
         return null;
     }
 
