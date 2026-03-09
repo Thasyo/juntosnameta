@@ -9,6 +9,8 @@ import { DeleteUserUseCase } from "./usecases/user/DeleteUser.usecase";
 import { DeleteUserRoute } from "./infra/api/express/routes/user/DeleteUser.express.route";
 import { FindUserByIdUseCase } from "./usecases/user/FindUserById.usecase";
 import { FindUserByIdRoute } from "./infra/api/express/routes/user/FindUserById.express.route";
+import { FindUserByEmailUseCase } from "./usecases/user/FindUserByEmail.usecase";
+import { FindUserByEmailRoute } from "./infra/api/express/routes/user/FindUserByEmail.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -28,12 +30,15 @@ async function main()
         const deleteUserRoute = DeleteUserRoute.create(deleteUserUseCase);
         const findUserByIdUseCase = FindUserByIdUseCase.create(userRepository);
         const findUserByIdRoute = FindUserByIdRoute.create(findUserByIdUseCase);
+        const findUserByEmailUseCase = FindUserByEmailUseCase.create(userRepository);
+        const findUserByEmailRoute = FindUserByEmailRoute.create(findUserByEmailUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
           updateUserRoute,
           deleteUserRoute,
-          findUserByIdRoute
+          findUserByIdRoute,
+          findUserByEmailRoute
         ], ENV);
         api.start(PORT);
 
