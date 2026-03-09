@@ -133,6 +133,29 @@ export class UserRepository implements UserGateway
 
     public async findByEmail(email: string): Promise<User | null> 
     {
-        return null;
+        try
+        {
+            const response = await this.prismaClient.User.findUnique({
+                where: { email: email }
+            });
+
+            if(!response)
+            {
+                return null;
+            }
+
+            return User.with({
+                id: response.id,
+                name: response.name,
+                email: response.email,
+                hashedPassword: response.password,
+                createdAt: response.createdAt,
+                updateAt: response.updatedAt
+            });
+
+        } catch(error) {
+            console.error(`Erro ao buscar usuário por email: ${error}`);
+            throw new Error(`Falha ao tentar buscar usuário por email: ${error instanceof Error ? error.message : error}`);
+        }
     }
 }
