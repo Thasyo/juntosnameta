@@ -53,6 +53,16 @@ export class FindUserByIdRoute implements Route
 
                 const output: FindUserByIdResponseDto = await this.findByIdService.execute(input);
 
+                if(!output.user)
+                {
+                    response.status(404).json({
+                        success: false,
+                        message: "Usuário não encontrado!"
+                    });
+                    
+                    return;
+                }
+
                 response.status(200).json({
                     success: true,
                     data: {
