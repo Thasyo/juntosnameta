@@ -17,6 +17,9 @@ export class UserGatewayMock implements UserGateway
     public findByIdCalled: string = "";
     public findByIdWith = false;
 
+    public findByEmailCalled: string = "";
+    public findByEmailWith = false;
+
     async save(user: User): Promise<User | null>
     {
         this.saveCalled = true;
@@ -56,7 +59,18 @@ export class UserGatewayMock implements UserGateway
     }
 
     async findByEmail(email: string): Promise<User | null> {
-        return null;
+        const user = User.with({
+            id: 'testando_id',
+            name: "teste",
+            email: email,
+            hashedPassword: "teste",
+            createdAt: "teste",
+            updateAt: "teste"
+        });
+
+        this.findByEmailCalled = email;
+
+        return this.findByEmailCalled === "" ? null : user;
     }
 
     reset(): void {
