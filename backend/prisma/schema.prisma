@@ -19,30 +19,27 @@ model User {
 }
 
 model Goal {
-  id            String      @id @default(uuid())
+  id            String   @id @default(uuid())
   title         String
-  description   String?
-  targetAmount  Decimal      @db.Decimal(10, 2)
-  deadline      DateTime?
-  steps         GoalStep[]
+  description   String
+  targetAmount  Decimal  @db.Decimal(10,2)
+  deadline      DateTime
   userId        String
-  user          User        @relation(fields: [userId], references: [id])
+  user          User     @relation(fields: [userId], references: [id])
 
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  progress      GoalProgress?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
-model GoalStep {
+model GoalProgress {
   id          String   @id @default(uuid())
-  stepNumber  Int
-  amount      Decimal  @db.Decimal(10, 2)
-  isCompleted Boolean  @default(false)
-  completedAt DateTime?
-  goalId      String
-  goal        Goal     @relation(fields: [goalId], references: [id])
+  goalId      String   @unique
+  savedAmount Decimal  @db.Decimal(10,2)
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  @@unique([goalId, stepNumber])
+  goal        Goal     @relation(fields: [goalId], references: [id])
 }
