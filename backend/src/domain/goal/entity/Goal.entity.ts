@@ -112,6 +112,11 @@ export class Goal {
     }
 
     public calculateProgress(savedAmount: number): number {
-        return (savedAmount / this.props.targetAmount) * 100;
+        const progress = (savedAmount / this.props.targetAmount) * 100
+        return Math.min(progress, 100)
+    }
+
+    public isCompleted(savedAmount: number): boolean {
+        return savedAmount >= this.props.targetAmount;
     }
 }
