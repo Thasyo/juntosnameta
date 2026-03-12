@@ -11,6 +11,10 @@ import { FindUserByIdUseCase } from "./usecases/user/FindUserById.usecase";
 import { FindUserByIdRoute } from "./infra/api/express/routes/user/FindUserById.express.route";
 import { FindUserByEmailUseCase } from "./usecases/user/FindUserByEmail.usecase";
 import { FindUserByEmailRoute } from "./infra/api/express/routes/user/FindUserByEmail.route";
+import { CreateGoalUseCase } from "./usecases/goal/CreateGoal.usecase";
+import { CreateGoalRoute } from "./infra/api/express/routes/goal/CreateGoal.express.route";
+import { GoalRepository } from "./infra/repositories/goal/Goal.repository";
+import { GoalProgressRepository } from "./infra/repositories/goal/GoalProgress.repository";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -21,6 +25,8 @@ async function main()
         await prisma.$connect();
 
         const userRepository = UserRepository.create(prisma);
+        const goalRepository = GoalRepository.create(prisma);
+        const goalProgressRepository = GoalProgressRepository.create(prisma);
 
         const createUserUseCase = CreateUserUseCase.create(userRepository);
         const createUserRoute = CreateUserRoute.create(createUserUseCase);
@@ -32,13 +38,16 @@ async function main()
         const findUserByIdRoute = FindUserByIdRoute.create(findUserByIdUseCase);
         const findUserByEmailUseCase = FindUserByEmailUseCase.create(userRepository);
         const findUserByEmailRoute = FindUserByEmailRoute.create(findUserByEmailUseCase);
+        const createGoalUseCase = CreateGoalUseCase.create(goalRepository, goalProgressRepository);
+        const createGoalRoute = CreateGoalRoute.create(createGoalUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
           updateUserRoute,
           deleteUserRoute,
           findUserByIdRoute,
-          findUserByEmailRoute
+          findUserByEmailRoute,
+          createGoalRoute
         ], ENV);
         api.start(PORT);
 
