@@ -1,13 +1,13 @@
 export type GoalProgressProps = {
     id: string,
-    goalID: string,
+    goalId: string,
     savedAmount: number,
     createdAt: string,
     updatedAt: string
 }
 
 export type CreateGoalProgressProps = {
-    goalID: string,
+    goalId: string,
     savedAmount?: number
 }
 
@@ -21,7 +21,7 @@ export class GoalProgress {
     {
         return new GoalProgress({
             id: crypto.randomUUID().toString(),
-            goalID: props.goalID,
+            goalId: props.goalId,
             savedAmount: props.savedAmount ?? 0,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
@@ -37,9 +37,9 @@ export class GoalProgress {
         return this.props.id;
     }
 
-    public getGoalID(): string
+    public getGoalId(): string
     {
-        return this.props.goalID;
+        return this.props.goalId;
     }
 
     public getSavedAmount(): number
@@ -60,7 +60,7 @@ export class GoalProgress {
     private validate(): void
     {
 
-        if(!this.props.goalID || this.props.goalID.trim().length === 0)
+        if(!this.props.goalId || this.props.goalId.trim().length === 0)
         {
             throw new Error('É necessário vinculação com uma meta já criada!');
         }
