@@ -13,8 +13,11 @@ import { FindUserByEmailUseCase } from "./usecases/user/FindUserByEmail.usecase"
 import { FindUserByEmailRoute } from "./infra/api/express/routes/user/FindUserByEmail.route";
 import { CreateGoalUseCase } from "./usecases/goal/CreateGoal.usecase";
 import { CreateGoalRoute } from "./infra/api/express/routes/goal/CreateGoal.express.route";
+import { AddAmountToGoalUseCase } from "./usecases/goal/AddAmountToGoal.usecase";
+import { AddAmountToGoalRoute } from "./infra/api/express/routes/goal/AddAmountToGoal.express.route";
 import { GoalRepository } from "./infra/repositories/goal/Goal.repository";
 import { GoalProgressRepository } from "./infra/repositories/goal/GoalProgress.repository";
+import { GoalTransactionRepository } from "./infra/repositories/goal/GoalTransaction.repository";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -27,6 +30,7 @@ async function main()
         const userRepository = UserRepository.create(prisma);
         const goalRepository = GoalRepository.create(prisma);
         const goalProgressRepository = GoalProgressRepository.create(prisma);
+        const goalTransactionRepository = GoalTransactionRepository.create(prisma); 
 
         const createUserUseCase = CreateUserUseCase.create(userRepository);
         const createUserRoute = CreateUserRoute.create(createUserUseCase);
@@ -40,6 +44,8 @@ async function main()
         const findUserByEmailRoute = FindUserByEmailRoute.create(findUserByEmailUseCase);
         const createGoalUseCase = CreateGoalUseCase.create(goalRepository, goalProgressRepository);
         const createGoalRoute = CreateGoalRoute.create(createGoalUseCase);
+        const addAmountToGoalUseCase = AddAmountToGoalUseCase.create(goalProgressRepository, goalTransactionRepository);
+        const addAmountToGoalRoute = AddAmountToGoalRoute.create(addAmountToGoalUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -47,7 +53,8 @@ async function main()
           deleteUserRoute,
           findUserByIdRoute,
           findUserByEmailRoute,
-          createGoalRoute
+          createGoalRoute,
+          addAmountToGoalRoute
         ], ENV);
         api.start(PORT);
 
