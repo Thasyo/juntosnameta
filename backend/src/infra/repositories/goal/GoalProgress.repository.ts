@@ -24,7 +24,7 @@ export class GoalProgressRepository implements GoalProgressGateway
                 updatedAt: progress.getUpdatedAt(),
                 goal: {
                     connect: {
-                        id: progress.getGoalID()
+                        id: progress.getGoalId()
                     }
                 }
             }});
@@ -51,10 +51,14 @@ export class GoalProgressRepository implements GoalProgressGateway
                 },
                 data: { 
                     id: progress.getId(),
-                    goalID: progress.getGoalID(),
                     savedAmount: progress.getSavedAmount(),
                     createdAt: new Date(progress.getCreatedAt()).toISOString(),
-                    updatedAt: new Date().toISOString()
+                    updatedAt: new Date().toISOString(),
+                    goal: {
+                        connect: {
+                            id: progress.getGoalId()
+                        }
+                    }
                 }
             });
 
@@ -77,7 +81,7 @@ export class GoalProgressRepository implements GoalProgressGateway
         {
             const response = await this.prismaClient.GoalProgress.findUnique({
                 where: {
-                    id: goalId
+                    goalId: goalId
                 }
             });
                         
@@ -88,7 +92,7 @@ export class GoalProgressRepository implements GoalProgressGateway
                         
             return GoalProgress.with({
                 id: response.id,
-                goalID: response.goalID,
+                goalId: response.goalId,
                 savedAmount: response.savedAmount,
                 createdAt: response.createdAt,
                 updatedAt: response.updatedAt
