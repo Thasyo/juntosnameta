@@ -6,6 +6,11 @@ export type GoalTransactionProps = {
     createdAt: string
 }
 
+export type CreateGoalTransactionProps = {
+    goalId: string,
+    amount: number
+}
+
 export class GoalTransaction {
 
     private constructor(private readonly props: GoalTransactionProps)
@@ -13,7 +18,7 @@ export class GoalTransaction {
         this.validate();
     }
 
-    public static create(props: GoalTransactionProps): GoalTransaction
+    public static create(props: CreateGoalTransactionProps): GoalTransaction
     {
         return new GoalTransaction({
             id: crypto.randomUUID().toString(),
@@ -42,6 +47,11 @@ export class GoalTransaction {
     public getAmount(): number 
     {
         return this.props.amount;
+    }
+
+    public getType(): string
+    {
+        return this.props.type;
     }
 
     public getCreatedAt(): string
