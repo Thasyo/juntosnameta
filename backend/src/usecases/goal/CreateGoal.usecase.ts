@@ -39,7 +39,7 @@ export class CreateGoalUseCase implements UseCase<CreateGoalInputDto, CreateGoal
         });
 
         const progress = GoalProgress.create({
-            goalID: goal.getId(),
+            goalId: goal.getId(),
             savedAmount: 0
         });
 
