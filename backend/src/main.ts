@@ -18,6 +18,8 @@ import { AddAmountToGoalRoute } from "./infra/api/express/routes/goal/AddAmountT
 import { GoalRepository } from "./infra/repositories/goal/Goal.repository";
 import { GoalProgressRepository } from "./infra/repositories/goal/GoalProgress.repository";
 import { GoalTransactionRepository } from "./infra/repositories/goal/GoalTransaction.repository";
+import { FindGoalByIdUseCase } from "./usecases/goal/FindGoalById.usecase";
+import { FindGoalByIdRoute } from "./infra/api/express/routes/goal/FindGoalById.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -46,6 +48,8 @@ async function main()
         const createGoalRoute = CreateGoalRoute.create(createGoalUseCase);
         const addAmountToGoalUseCase = AddAmountToGoalUseCase.create(goalProgressRepository, goalTransactionRepository);
         const addAmountToGoalRoute = AddAmountToGoalRoute.create(addAmountToGoalUseCase);
+        const findGoalByIdUseCase = FindGoalByIdUseCase.create(goalRepository, goalProgressRepository);
+        const findGoalByIdRoute = FindGoalByIdRoute.create(findGoalByIdUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -54,7 +58,8 @@ async function main()
           findUserByIdRoute,
           findUserByEmailRoute,
           createGoalRoute,
-          addAmountToGoalRoute
+          addAmountToGoalRoute,
+          findGoalByIdRoute
         ], ENV);
         api.start(PORT);
 
