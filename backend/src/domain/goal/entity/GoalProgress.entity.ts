@@ -74,11 +74,14 @@ export class GoalProgress {
 
     public addAmount(value: number) {
 
-        if (value <= 0) {
+        if (Number(value) <= 0) 
+        {
             throw new Error("Valor recebido inválido! Precisa ser maior que zero!");
         }
 
-        this.props.savedAmount += value;
+        const newValue = Number(this.props.savedAmount) + Number(value);
+
+        this.props.savedAmount = newValue;
         this.props.updatedAt = new Date().toISOString();
     }
 
