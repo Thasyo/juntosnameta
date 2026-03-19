@@ -18,7 +18,7 @@ export class AddAmountToGoalRoute implements Route
     public static create(addAmountToGoalService: AddAmountToGoalUseCase): AddAmountToGoalRoute
     {   
         return new AddAmountToGoalRoute(
-            `/goals/:id`,
+            `/goals/add/:id`,
             HttpMethod.PUT,
             addAmountToGoalService
         );
