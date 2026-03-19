@@ -58,10 +58,14 @@ export class GoalRepository implements GoalGateway
                     title: goal.getTitle(),
                     description: goal.getDescription(),
                     targetAmount: goal.getTargetAmount(),
-                    dealine: goal.getDeadline(),
-                    userID: goal.getUserID(),
+                    deadline: new Date(goal.getDeadline()).toISOString(),
                     createdAt: new Date(goal.getCreatedAt()).toISOString(),
-                    updatedAt: new Date().toISOString()
+                    updatedAt: new Date().toISOString(),
+                    user: {
+                        connect: {
+                            id: goal.getUserID()
+                        }
+                    }
                 }
             });
 
