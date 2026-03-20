@@ -25,7 +25,7 @@ model Goal {
   targetAmount Decimal  @db.Decimal(10, 2)
   deadline     DateTime
   userId       String
-  user         User     @relation(fields: [userId], references: [id])
+  user         User     @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   progress     GoalProgress?
   transactions GoalTransaction[]
@@ -42,7 +42,7 @@ model GoalProgress {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  goal Goal @relation(fields: [goalId], references: [id])
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
 }
 
 model GoalTransaction {
@@ -52,5 +52,5 @@ model GoalTransaction {
   type      String
   createdAt DateTime @default(now())
 
-  goal Goal @relation(fields: [goalId], references: [id])
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
 }
