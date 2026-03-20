@@ -85,6 +85,24 @@ export class GoalProgress {
         this.props.updatedAt = new Date().toISOString();
     }
 
+    public withdrawAmount(value: number) {
+
+        if (Number(value) <= 0) 
+        {
+            throw new Error("Valor recebido inválido! Precisa ser maior que zero!");
+        }
+
+        const newValue = Number(this.props.savedAmount) - Number(value);
+
+        if(newValue < 0)
+        {
+            throw new Error("Valor retirado ultrapassa quantia guardada.");
+        }
+
+        this.props.savedAmount = newValue;
+        this.props.updatedAt = new Date().toISOString();
+    }
+
     public isCompleted(targetAmount: number): boolean {
         return this.props.savedAmount >= targetAmount;
     }
