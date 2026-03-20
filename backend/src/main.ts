@@ -24,6 +24,9 @@ import { FindGoalsByUserIdUseCase } from "./usecases/goal/FindGoalsByUserId.usec
 import { FindGoalsByUserIdRoute } from "./infra/api/express/routes/goal/FindGoalsByUserId.express.route";
 import { UpdateGoalUseCase } from "./usecases/goal/UpdateGoal.usecase";
 import { UpdateGoalRoute } from "./infra/api/express/routes/goal/UpdateGoal.express.route";
+import { DeleteGoalUseCase } from "./usecases/goal/DeleteGoal.usecase";
+import { DeleteGoalRoute } from "./infra/api/express/routes/goal/DeleteGoal.express.route";
+
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -58,6 +61,8 @@ async function main()
         const findGoalsByUserIdRoute = FindGoalsByUserIdRoute.create(findGoalsByUserIdUseCase);
         const updateGoalUseCase = UpdateGoalUseCase.create(goalRepository);
         const updateGoalRoute = UpdateGoalRoute.create(updateGoalUseCase);
+        const deleteGoalUseCase = DeleteGoalUseCase.create(goalRepository);
+        const deleteGoalRoute = DeleteGoalRoute.create(deleteGoalUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -69,7 +74,8 @@ async function main()
           addAmountToGoalRoute,
           findGoalByIdRoute,
           findGoalsByUserIdRoute,
-          updateGoalRoute
+          updateGoalRoute,
+          deleteGoalRoute
         ], ENV);
         api.start(PORT);
 
