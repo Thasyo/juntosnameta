@@ -1,14 +1,20 @@
+export enum TransactionType {
+    DEPOSIT = 'DEPOSIT',
+    WITHDRAW = 'WITHDRAW'
+}
+
 export type GoalTransactionProps = {
-    id: string
-    goalId: string
-    amount: number
-    type: string
+    id: string,
+    goalId: string,
+    amount: number,
+    type: string,
     createdAt: string
 }
 
 export type CreateGoalTransactionProps = {
     goalId: string,
-    amount: number
+    amount: number,
+    type?: TransactionType
 }
 
 export class GoalTransaction {
@@ -24,7 +30,7 @@ export class GoalTransaction {
             id: crypto.randomUUID().toString(),
             goalId: props.goalId,
             amount: props.amount,
-            type: "DEPOSIT",
+            type: props.type ?? TransactionType.DEPOSIT,
             createdAt: new Date().toISOString()
         });
     }
@@ -70,6 +76,11 @@ export class GoalTransaction {
         {
             throw new Error('Valor inválido! Não pode ser valor negativo.');
         }
+    }
+
+    public markAsWithdraw(): void
+    {
+        this.props.type = TransactionType.WITHDRAW;
     }
 
 }
