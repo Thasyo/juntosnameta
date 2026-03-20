@@ -26,7 +26,8 @@ import { UpdateGoalUseCase } from "./usecases/goal/UpdateGoal.usecase";
 import { UpdateGoalRoute } from "./infra/api/express/routes/goal/UpdateGoal.express.route";
 import { DeleteGoalUseCase } from "./usecases/goal/DeleteGoal.usecase";
 import { DeleteGoalRoute } from "./infra/api/express/routes/goal/DeleteGoal.express.route";
-
+import { WithdrawAmountFromGoalUseCase } from "./usecases/goal/WithdrawAmountFromGoal.usecase";
+import { WithdrawAmountFromGoalRoute } from "./infra/api/express/routes/goal/WithdrawAmountFromGoal.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -63,6 +64,8 @@ async function main()
         const updateGoalRoute = UpdateGoalRoute.create(updateGoalUseCase);
         const deleteGoalUseCase = DeleteGoalUseCase.create(goalRepository);
         const deleteGoalRoute = DeleteGoalRoute.create(deleteGoalUseCase);
+        const withdrawAmountFromGoalUseCase = WithdrawAmountFromGoalUseCase.create(goalProgressRepository, goalTransactionRepository);
+        const withdrawAmountFromGoalRoute = WithdrawAmountFromGoalRoute.create(withdrawAmountFromGoalUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -72,6 +75,7 @@ async function main()
           findUserByEmailRoute,
           createGoalRoute,
           addAmountToGoalRoute,
+          withdrawAmountFromGoalRoute,
           findGoalByIdRoute,
           findGoalsByUserIdRoute,
           updateGoalRoute,
