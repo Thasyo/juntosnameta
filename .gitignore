@@ -1,4 +1,5 @@
 /backend/node_modules/
+/frontend/node_modules/
 
 /backend/build/
 /backend/dist/
@@ -26,9 +27,7 @@ Thumbs.db
 /backend/coverage/
 *.lcov
 
-# Prisma (analisar posteriormente)
-#/backend/prisma/dev.db
-#/backend/prisma/migrations/
+/backend/prisma/migrations/
 
 /backend/uploads/
 /backend/tmp/
