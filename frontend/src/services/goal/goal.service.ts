@@ -7,7 +7,7 @@ export const goalService = {
     createGoal: async (data: any) => await api.post('/goals', data),
     updateGoal: async (id: string, data: any) => await api.put(`/goals/${id}`, data),
     deleteGoal: async (id: string) => await api.delete(`/goals/${id}`),
-    addAmount: async (id: string, amount: number) => await api.put(`/goals/add/${id}`, { amount }),
-    withdrawAmount: async (id: string, amount: number) => await api.put(`/goals/withdraw/${id}`, { amount })
+    addAmount: async (id: string, data: any) => await api.put(`/goals/add/${id}`, { data }),
+    withdrawAmount: async (id: string, data: any) => await api.put(`/goals/withdraw/${id}`, { data })
 
 }
