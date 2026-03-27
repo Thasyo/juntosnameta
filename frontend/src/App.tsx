@@ -1,14 +1,21 @@
-import { Button } from "./components/ui/button";
+import { Route } from "react-router-dom";
+import { BrowserRouter, Routes } from "react-router-dom";
+import { Dashboard } from "./pages/dashboard/dashboard";
+import { GoalDetails } from "./pages/goals/[id]";
+import { Header } from "./components/header/Header";
 
-
-function App() {
-
+function App()
+{
   return (
-    <>
-      <h1 className="text-3xl font-bold text-center p-3 bg-emerald-300 text-emerald-800">Projetin de metas</h1>
-      <Button variant="outline" className="m-4">Button</Button>
-    </>
-  )
+    <BrowserRouter>
+      <Header />
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/goals/:id" element={<GoalDetails />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default App
+
