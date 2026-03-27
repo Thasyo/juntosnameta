@@ -30,7 +30,7 @@ export const GoalCard = ({ goal }: GoalCardProps) => {
         </div>
       </div>
 
-      <div className="flex justify-between items-end mb-2">
+      <div className="flex justify-between items-end mb-2 gap-7">
         <span className="text-sm font-medium text-slate-600">Guardado</span>
         <span className="text-lg font-bold text-emerald-600">
           R$ {goal.savedAmount.toLocaleString('pt-BR')}
