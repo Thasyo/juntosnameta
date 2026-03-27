@@ -9,7 +9,7 @@ export const GoalDetails = () =>
 {
 
     const { id } = useParams();
-    const {goal, loading} = useGoalById(id as string);
+    const {goal, loading, refetch} = useGoalById(id as string);
 
     if(loading)
     {
@@ -39,7 +39,7 @@ export const GoalDetails = () =>
                 <div className="p-6 space-y-6">
                     <GoalHeader goal={goal} />
                     <ProgressBar goal={goal} />
-                    <GoalSquares goal={goal}/>
+                    <GoalSquares goal={goal} onSaveSuccess={refetch}/>
                 </div>
             )}
         </div>
