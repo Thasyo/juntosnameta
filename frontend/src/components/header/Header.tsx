@@ -22,7 +22,7 @@ import { Link } from "react-router-dom";
 
 export const Header = () => {
   const navLinks = [
-    { label: "Dashboard", href: "/", icon: LayoutDashboard },
+    { label: "Minhas Metas", href: "/", icon: LayoutDashboard },
     { label: "Histórico", href: "/transactions", icon: History },
   ];
 
