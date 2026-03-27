@@ -1,3 +1,4 @@
+import { Toaster } from "sonner";
 import { Route } from "react-router-dom";
 import { BrowserRouter, Routes } from "react-router-dom";
 import { Dashboard } from "./pages/dashboard/dashboard";
@@ -8,6 +9,7 @@ function App()
 {
   return (
     <BrowserRouter>
+      <Toaster richColors position="top-right" />
       <Header />
       <Routes>
         <Route path="/" element={<Dashboard />} />
