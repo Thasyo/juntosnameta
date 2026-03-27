@@ -1,4 +1,18 @@
 import { useState, useMemo } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog";
+import { useAddAmount } from "../../hooks/goal/useAddAmount";
+import { useWithdrawAmount } from "../../hooks/goal/useWithdrawAmount";
+import { toast } from "sonner";
 
 type Step = {
   id: number;
@@ -7,8 +21,11 @@ type Step = {
   isSelected: boolean;
 };
 
-export const GoalSquares = ({ goal }: any) => {
+export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
 
+    const { execute: addAmount, loading: isAdding } = useAddAmount();
+    const { execute: withdrawAmount, loading: isWithdrawing } = useWithdrawAmount();
+    const isLoading = isAdding || isWithdrawing;
     const savedAmountFromDB = goal.data.savedAmount || 0;
     const targetAmount = goal.data.targetAmount;
     const [steps, setSteps] = useState<Step[]>(() =>
@@ -54,6 +71,22 @@ export const GoalSquares = ({ goal }: any) => {
 
     const toggleStep = (index: number) => 
     {
+        const step = steps[index];
+
+        if (!step.isSelected) {
+            const previousStepsSelected = steps.slice(0, index).every(s => s.isSelected);
+            if (!previousStepsSelected) {
+                toast.error("Você deve marcar os quadrados em ordem crescente.");
+                return;
+            }
+        } else {
+            const subsequentStepsUnselected = steps.slice(index + 1).every(s => !s.isSelected);
+            if (!subsequentStepsUnselected) {
+                toast.error("Você deve desmarcar os quadrados em ordem decrescente. Não desmarque, não perca o foco!");
+                return;
+            }
+        }
+
         setSteps((prev) => {
             const updated = [...prev];
             updated[index] = { 
@@ -63,6 +96,31 @@ export const GoalSquares = ({ goal }: any) => {
             return updated;
         });
     }
+
+    const handleSave = async(delta: number) => 
+    {
+        if (delta === 0) return;
+
+        let result;
+        if(delta > 0)
+        {
+
+            result = await addAmount(goal.data.id, Math.abs(delta));
+
+        }else{
+
+            result = await withdrawAmount(goal.data.id, Math.abs(delta));
+
+        }
+
+        if (result.success) {
+            toast.success("Meta atualizada com sucesso!");
+            onSaveSuccess();
+        } else {
+            toast.error("Erro ao atualizar a meta.");
+        }
+
+    };
 
     return (
         <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">
@@ -89,14 +147,54 @@ export const GoalSquares = ({ goal }: any) => {
 
             <div className="flex items-center justify-between border-t pt-6">
                 <div className="text-sm text-gray-600">
-                    Alteração: <span className={`font-bold text-base ${delta >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
-                        R$ {delta.toFixed(2)}
-                    </span>
+                    {delta === 0 ? (
+                        ''
+                    ) : (delta > 0 ? (
+                        <>
+                            Valor a ser guardado: <span className={`font-bold text-base ${delta >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                                R$ {delta.toFixed(2)}
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            Valor a ser retirado: <span className={`font-bold text-base ${delta >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                                R$ {delta.toFixed(2)}
+                            </span>
+                        </>
+                    )) }
                 </div>
 
-                <button className="bg-[#00a36d] hover:bg-[#008f5f] text-white px-10 py-2.5 rounded-lg font-semibold transition-colors">
-                    Salvar
-                </button>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <button 
+                        disabled={delta === 0}
+                        className="bg-[#00a36d] hover:bg-[#008f5f] disabled:opacity-50 text-white px-10 py-2.5 rounded-lg font-semibold transition-colors"
+                        >
+                        Salvar
+                        </button>
+                    </AlertDialogTrigger>
+                    
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Confirmar alteração?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Você está prestes a {delta > 0 ? "adicionar" : "remover"}{" "}
+                                <span className="text-[#00a36d] font-bold">R$ {Math.abs(delta).toFixed(2)}</span> na sua meta. 
+                                Deseja continuar?
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel className="hover:text-[#00a36d]">Cancelar</AlertDialogCancel>
+                            <AlertDialogAction 
+                                onClick={() => handleSave(delta)}
+                                disabled={isLoading}
+                                className="hover:bg-green-600 text-white border-none"
+                            >
+                                {isLoading ? "Salvando..." : "Confirmar"}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </div>
     );
