@@ -1,6 +1,7 @@
 import { Trash2, Target, ArrowRight } from "lucide-react";
 import { Button } from "../ui/button";
 import { Progress } from "../ui/progress";
+import { Link } from "react-router-dom";
 
 export type GoalCardProps = {
   goal: {
@@ -41,12 +42,14 @@ export const GoalCard = ({ goal }: GoalCardProps) => {
           <Progress style={{ width: `${goal.progress}%` }} className="bg-emerald-500 h-full rounded-full transition-all duration-500" />
         </div>
 
-        <Button 
-          variant="link" 
-          className="p-0 h-auto text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-2"
-        >
-          Ver tabela <ArrowRight className="h-4 w-4" />
-        </Button>
+        <Link to={`/goals/${goal.id}`}>
+          <Button 
+            variant="link" 
+            className="p-0 h-auto text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-2"
+          >
+            Ver tabela <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
       </div>
     </div>
   );
