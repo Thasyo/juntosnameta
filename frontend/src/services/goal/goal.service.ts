@@ -2,7 +2,7 @@ import { api } from "../api";
 
 export const goalService = {
     
-    getGoalById: async (id: string) => await api.get(`/${id}`),
+    getGoalById: async (id: string) => await api.get(`/goals/${id}`),
     getGoalsByUserId: async (userId: string) => await api.get(`/goals/user/${userId}`),
     createGoal: async (data: any) => await api.post('/goals', data),
     updateGoal: async (id: string, data: any) => await api.put(`/goals/${id}`, data),
