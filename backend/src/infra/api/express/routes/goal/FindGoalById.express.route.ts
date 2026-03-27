@@ -49,7 +49,7 @@ export class FindGoalByIdRoute implements Route
             try
             {
 
-                const { id } = request.body;
+                const { id } = request.params;
 
                 if(!id)
                 {
@@ -61,7 +61,8 @@ export class FindGoalByIdRoute implements Route
                     return;
                 }
 
-                const input: FindGoalByIdInputDto = { id };
+                const data = Array.isArray(id) ? id[0] : id;
+                const input: FindGoalByIdInputDto = { id: data as string };
 
                 const output: FindGoalByIdResponseDto = await this.findGoalByIdService.execute(input);
 
