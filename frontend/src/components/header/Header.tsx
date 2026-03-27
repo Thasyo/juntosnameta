@@ -1,4 +1,4 @@
-import { User, Menu, LayoutDashboard, Target, History, Settings, LogOut } from "lucide-react";
+import { User, Menu, LayoutDashboard, History, Settings, LogOut } from "lucide-react";
 import logo1 from "../../assets/logo1.png";
 import logo2 from "../../assets/logo2.png";
 import { Button } from "../ui/button";
@@ -18,12 +18,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "../ui/sheet";
+import { Link } from "react-router-dom";
 
 export const Header = () => {
   const navLinks = [
-    { label: "Dashboard", href: "#", icon: LayoutDashboard },
-    { label: "Metas", href: "#", icon: Target },
-    { label: "Histórico", href: "#", icon: History },
+    { label: "Dashboard", href: "/", icon: LayoutDashboard },
+    { label: "Histórico", href: "/transactions", icon: History },
   ];
 
   return (
@@ -43,9 +43,9 @@ export const Header = () => {
         <div className="flex items-center gap-4">
           <nav className="hidden md:flex items-center gap-6 mr-4">
             {navLinks.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm font-medium hover:text-emerald-600 transition-colors">
-                {link.label}
-              </a>
+              <Link key={link.href} to={link.href} className="flex gap-2 text-sm font-medium hover:text-emerald-600 transition-colors">
+                <link.icon className="h-5 w-5" /> {link.label}
+              </Link>
             ))}
           </nav>
 
@@ -97,14 +97,9 @@ export const Header = () => {
                 <div className="space-y-1">
                   <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest px-3 mb-3 opacity-70">Navegação</p>
                   {navLinks.map((link) => (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      className="flex items-center gap-3 px-3 py-2 text-md font-medium rounded-md hover:bg-emerald-50 hover:text-emerald-700 transition-all"
-                    >
-                      <link.icon className="h-5 w-5" />
-                      {link.label}
-                    </a>
+                    <Link key={link.href} to={link.href} className="flex gap-2 px-3 py-2 text-sm font-medium hover:text-emerald-600 transition-colors">
+                      <link.icon className="h-5 w-5" /> {link.label}
+                    </Link>
                   ))}
                 </div>
 
