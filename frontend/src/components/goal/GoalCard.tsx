@@ -2,25 +2,57 @@ import { Trash2, Target, ArrowRight } from "lucide-react";
 import { Button } from "../ui/button";
 import { Progress } from "../ui/progress";
 import { Link } from "react-router-dom";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "../ui/alert-dialog";
+import { useDeleteGoal } from "../../hooks/goal/useDeleteGoal";
+import { toast } from "sonner";
 
-export type GoalCardProps = {
-  goal: {
-    id: string;
-    title: string;
-    targetAmount: number;
-    savedAmount: number;
-    progress: number;
-  };
-};
+export const GoalCard = ({ goal, onDeleteSuccess }: any) => 
+{
+  const { execute: deleteGoal, loading } = useDeleteGoal();
 
-export const GoalCard = ({ goal }: GoalCardProps) => {
+  const handleDelete = async() => 
+  {
+    const result = await deleteGoal(goal.id);
+    
+    if (result.data.success) {
+      toast.success("Meta deletada com sucesso!");
+      onDeleteSuccess();
+    } else {
+      toast.error("Erro ao deletar a meta!");
+    }
+
+  }
+
   return (
     <div className="group p-7 border rounded-2xl shadow-sm bg-card text-card-foreground w-full max-w-100 transition-all hover:shadow-md shadow-green-200">
       <div className="flex justify-between items-start mb-2 gap-7">
         <h2 className="text-xl font-bold tracking-tight text-slate-900">{goal.title}</h2>
-        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive h-8 w-8">
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive h-8 w-8">
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </AlertDialogTrigger>
+                    
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirmar Exclusão?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Você está prestes excluir sua meta. Deseja continuar?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="hover:text-[#00a36d]">Cancelar</AlertDialogCancel>
+                <AlertDialogAction 
+                  onClick={() => handleDelete()}
+                  disabled={loading}
+                  className="hover:bg-red-600 text-white border-none"
+                >
+                  {loading ? "Deletando..." : "Excluir"}
+                </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">

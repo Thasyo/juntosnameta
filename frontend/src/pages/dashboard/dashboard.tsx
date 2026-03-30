@@ -5,7 +5,7 @@ import { Button } from "../../components/ui/button";
 
 export const Dashboard = () => {
     const userId = '2f66b28b-dc3c-4256-a425-9fd83a8997ed';
-    const {goals, loading} = useGoalsByUserId(userId);
+    const {goals, loading, refetch} = useGoalsByUserId(userId);
 
     if(loading)
     {
@@ -55,7 +55,7 @@ export const Dashboard = () => {
                 </Button>
             </div>
             ): (
-                <GoalList goals={goals}/>
+                <GoalList goals={goals} onDeleteSuccess={refetch}/>
             )}
         </div>
     )
