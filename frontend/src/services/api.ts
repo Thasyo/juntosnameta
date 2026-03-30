@@ -36,12 +36,13 @@ export const api = {
         return response.json();
     },
 
-    delete: async(url: string) => {
+    delete: async(url: string, body: any) => {
         const response = await fetch(`${BASE_URL}${url}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'
-            }
+            },
+            body: JSON.stringify(body.data)
         });
 
         return response.json();
