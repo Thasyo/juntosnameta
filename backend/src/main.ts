@@ -1,5 +1,6 @@
 import { CreateUserRoute } from "./infra/api/express/routes/user/CreateUser.express.route";
 import { UserRepository } from "./infra/repositories/user/User.repository";
+import { JwtTokenRepository } from "./infra/repositories/auth/JwtToken.repository";
 import { prisma } from "./package/prisma/prisma";
 import { CreateUserUseCase } from "./usecases/user/CreateUser.usecase";
 import { ApiExpress } from "./infra/api/express/api.express";
@@ -28,6 +29,8 @@ import { DeleteGoalUseCase } from "./usecases/goal/DeleteGoal.usecase";
 import { DeleteGoalRoute } from "./infra/api/express/routes/goal/DeleteGoal.express.route";
 import { WithdrawAmountFromGoalUseCase } from "./usecases/goal/WithdrawAmountFromGoal.usecase";
 import { WithdrawAmountFromGoalRoute } from "./infra/api/express/routes/goal/WithdrawAmountFromGoal.express.route";
+import { LoginUseCase } from "./usecases/auth/Login.usecase";
+import { LoginRoute } from "./infra/api/express/routes/auth/Login.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -38,6 +41,7 @@ async function main()
         await prisma.$connect();
 
         const userRepository = UserRepository.create(prisma);
+        const jwtTokenRepository = JwtTokenRepository.create();
         const goalRepository = GoalRepository.create(prisma);
         const goalProgressRepository = GoalProgressRepository.create(prisma);
         const goalTransactionRepository = GoalTransactionRepository.create(prisma); 
@@ -66,6 +70,8 @@ async function main()
         const deleteGoalRoute = DeleteGoalRoute.create(deleteGoalUseCase);
         const withdrawAmountFromGoalUseCase = WithdrawAmountFromGoalUseCase.create(goalProgressRepository, goalTransactionRepository);
         const withdrawAmountFromGoalRoute = WithdrawAmountFromGoalRoute.create(withdrawAmountFromGoalUseCase);
+        const loginUseCase = LoginUseCase.create(userRepository, jwtTokenRepository);
+        const loginRoute = LoginRoute.create(loginUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -79,7 +85,8 @@ async function main()
           findGoalByIdRoute,
           findGoalsByUserIdRoute,
           updateGoalRoute,
-          deleteGoalRoute
+          deleteGoalRoute,
+          loginRoute
         ], ENV);
         api.start(PORT);
 
