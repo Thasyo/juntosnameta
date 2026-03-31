@@ -1,3 +1,5 @@
+import bcrypt from 'bcrypt';
+
 export type UserProps = {
     id: string,
     name: string,
@@ -61,5 +63,9 @@ export class User {
     public getUpdateAt()
     {
         return this.props.updateAt;
+    }
+
+    public async validatePassword(plainPassword: string): Promise<boolean> {
+        return await bcrypt.compare(plainPassword, this.props.hashedPassword);
     }
 }
