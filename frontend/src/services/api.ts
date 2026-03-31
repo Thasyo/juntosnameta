@@ -13,7 +13,7 @@ export const api = {
         return response.json();
     },
 
-    post: async(url: string, body: any) => {
+    post: async(url: string, body: object) => {
         const response = await fetch(`${BASE_URL}${url}`, {
             method: 'POST',
             headers: {
