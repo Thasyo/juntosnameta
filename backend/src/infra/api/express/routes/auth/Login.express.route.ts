@@ -62,21 +62,30 @@ export class LoginRoute implements Route
 
                 const output: LoginResponseDto = await this.loginService.execute(input);
 
+                if (output.success && output.token) {
+                    response.cookie('token', output.token, {
+                        httpOnly: true,
+                        secure: process.env.NODE_ENV === "production",
+                        sameSite: 'lax',
+                        maxAge: 1000 * 60 * 60 * 24,
+                        path: '/',
+                    });
+                }
+
                 response.status(200).json({
                     success: output.success,
-                    data: {
+                    message: output.message,
+                    user: output.success ? {
                         id: output.user?.id,
                         email: output.user?.email,
                         name: output.user?.name
-                    },
-                    message: output.message,
-                    token: output.token
+                    } : undefined
                 });
 
             } catch(error) {
                 response.status(400).json({
                     success: false,
-                    message: error instanceof Error ? error.message : `Erro ao tentar iniciar Login do usuário.`
+                    message: error instanceof Error ? error.message : `Erro ao tentar iniciar Login.`
                 });
             }
         }

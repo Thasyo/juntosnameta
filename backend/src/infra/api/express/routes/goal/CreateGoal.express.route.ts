@@ -40,7 +40,9 @@ export class CreateGoalRoute implements Route
             try
             {
 
-                const { title, description, targetAmount, deadline, userID } = request.body;
+                const { title, description, targetAmount, deadline } = request.body;
+
+                const userID = (request as any).userId
 
                 if(!title || !description || !targetAmount || !deadline || !userID)
                 {
