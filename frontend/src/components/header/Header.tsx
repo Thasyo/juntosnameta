@@ -27,7 +27,7 @@ export const Header = () =>
 
   const navLinks = [
     { label: "Minhas Metas", href: "/", icon: LayoutDashboard },
-    { label: "Histórico", href: "/transactions", icon: History },
+    //{ label: "Histórico", href: "/transactions", icon: History },
   ];
 
   return (
@@ -68,7 +68,7 @@ export const Header = () =>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Perfil</DropdownMenuItem>
-              <DropdownMenuItem>Configurações</DropdownMenuItem>
+              {/*<DropdownMenuItem>Configurações</DropdownMenuItem>*/}
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-destructive hover:cursor-pointer" onClick={signOut}>Sair</DropdownMenuItem>
             </DropdownMenuContent>
@@ -110,7 +110,7 @@ export const Header = () =>
                 <div className="space-y-1">
                   <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest px-3 mb-3 opacity-70">Conta</p>
                   <a href="#" className="flex items-center gap-3 px-3 py-2 text-md font-medium rounded-md hover:bg-slate-100">
-                    <Settings className="h-5 w-5" /> Configurações
+                    <Settings className="h-5 w-5" /> Perfil
                   </a>
                   <button onClick={signOut} className="w-full flex items-center gap-3 px-3 py-2 text-md font-medium rounded-md text-destructive hover:bg-destructive/10 transition-all">
                     <LogOut className="h-5 w-5" /> Sair
