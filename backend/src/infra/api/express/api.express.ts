@@ -3,7 +3,9 @@ import express, { type Express } from 'express';
 import cors, { type CorsOptions } from 'cors';
 import morgan, { type Options as MorganOptions } from 'morgan';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import type { Route } from "../express/routes/route";
+import { authMiddleware } from "./middlewares/auth.middleware";
 
 export class ApiExpress implements Api {
 
@@ -14,6 +16,7 @@ export class ApiExpress implements Api {
     {
         this.viewRoutes = routes;
         this.app = express();
+        this.app.use(cookieParser());
         this.app.use(helmet({
             frameguard: { action: "deny" },
             hsts: env === "production"
@@ -67,7 +70,7 @@ export class ApiExpress implements Api {
             }
         },
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization"],
+        allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
         exposedHeaders: ["X-Total-Count"],
         credentials: true,
         maxAge: 86400,
@@ -96,7 +99,11 @@ export class ApiExpress implements Api {
             const path = route.getPath();
             const method = route.getHttpMethod();
             const handler = route.getHandler();
-            this.app[method](path, handler);
+            if (path === "/auth/me" || path.startsWith("/goals")) {
+                this.app[method](path, authMiddleware, handler);
+            } else {
+                this.app[method](path, handler);
+            }
         });
     }
 
