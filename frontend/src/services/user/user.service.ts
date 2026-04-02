@@ -1,0 +1,9 @@
+import { api } from "../api";
+
+export const userService = {
+
+    login: async(data: object) => await api.post('/auth/login', data),
+    register: async(data: object) => await api.post('/users', data),
+    getUserById: async(id: string) => await api.get(`/users/${id}`)
+
+}
