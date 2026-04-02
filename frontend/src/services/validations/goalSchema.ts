@@ -19,9 +19,7 @@ export const goalSchema = z.object({
   
   deadline: z.date({
     error: "Selecione uma data",
-  }),
-
-  userID: z.uuid("Formato UUID inválido")
+  })
 
 });
 
