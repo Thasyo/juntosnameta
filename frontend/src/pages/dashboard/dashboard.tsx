@@ -2,12 +2,13 @@ import { LoaderCircle, Target } from "lucide-react";
 import { GoalList } from "../../components/goal/GoalList";
 import { useGoalsByUserId } from "../../hooks/goal/useGoalsByUserId";
 import { CreateGoalModal } from "../../components/goal/CreateGoalModal";
+import { useAuth } from "../../hooks/auth/useAuth";
 
 export const Dashboard = () => {
-    const userId = '2f66b28b-dc3c-4256-a425-9fd83a8997ed';
-    const {goals, loading, refetch} = useGoalsByUserId(userId);
+    const {goals, loading, refetch} = useGoalsByUserId();
+    const { isAuthenticated, isLoading: authLoading } = useAuth();
 
-    if(loading)
+    if(loading || authLoading)
     {
         return (
             <div className="fixed inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm z-100">
@@ -21,11 +22,15 @@ export const Dashboard = () => {
         )
     }
 
+    if (!isAuthenticated) {
+        return null; 
+    }
+
     return (
         <div className="flex flex-col justify-center w-full h-full">
             <div className="flex justify-between items-center m-2 gap-4 p-4">
                 <h1 className="text-2xl text-center font-semibold" >Caixinhas</h1>
-                <CreateGoalModal refetch={refetch} userId={userId}/>
+                <CreateGoalModal refetch={refetch} />
             </div>
             {goals.length === 0 ? (
                 <div className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 
@@ -44,7 +49,7 @@ export const Dashboard = () => {
                     </p>
                 </div>
 
-                <CreateGoalModal refetch={refetch} userId={userId}/>
+                <CreateGoalModal refetch={refetch} />
             </div>
             ): (
                 <GoalList goals={goals} onDeleteSuccess={refetch}/>
