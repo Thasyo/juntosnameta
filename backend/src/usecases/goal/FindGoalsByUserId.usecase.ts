@@ -29,8 +29,11 @@ export class FindGoalsByUserIdUseCase implements UseCase<FindGoalsByUserIdInputD
 
     public async execute(input: FindGoalsByUserIdInputDto): Promise<FindGoalsByUserIdOutputDto> 
     {
-        
         const goals = await this.goalGateway.findByUserId(input.userId);
+
+        if (!goals || goals.length === 0) {
+            return { goals: [] }; 
+        }
 
         const progresses = await Promise.all(goals.map((goal) => this.goalProgressGateway.findByGoalId(goal.getId())));
 

@@ -144,7 +144,7 @@ export class GoalRepository implements GoalGateway
         try
         {
             const response = await this.prismaClient.Goal.findMany({
-            where: { userId: userID }
+                where: { userId: userID }
             });
 
             if(!response)
