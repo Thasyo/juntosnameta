@@ -41,8 +41,6 @@ export class DeleteUserRoute implements Route
             {
                 const { id } = await request.body;
 
-                console.log(request.body);
-
                 if(!id)
                 {
                     response.status(400).json({

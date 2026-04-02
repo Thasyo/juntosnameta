@@ -24,7 +24,7 @@ export class FindGoalsByUserIdRoute implements Route
     public static create(findGoalsByUserIdService: FindGoalsByUserIdUseCase): FindGoalsByUserIdRoute
     {
         return new FindGoalsByUserIdRoute(
-            `/goals/user/:userId`,
+            `/goals/list`,
             HttpMethod.GET,
             findGoalsByUserIdService
         );
@@ -48,7 +48,7 @@ export class FindGoalsByUserIdRoute implements Route
             try
             {
 
-                const { userId } = request.params;
+                const userId = (request as any).userId;
 
                 if(!userId)
                 {
@@ -60,8 +60,7 @@ export class FindGoalsByUserIdRoute implements Route
                     return;
                 }
 
-                const id = Array.isArray(userId) ? userId[0] : userId;
-                const input: FindGoalsByUserIdInputDto = { userId: id as string };
+                const input: FindGoalsByUserIdInputDto = { userId };
 
                 const output: FindGoalsByUserIdResponseDto = await this.findGoalsByUserIdService.execute(input);
 
