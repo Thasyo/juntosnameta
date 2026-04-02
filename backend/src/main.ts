@@ -31,6 +31,8 @@ import { WithdrawAmountFromGoalUseCase } from "./usecases/goal/WithdrawAmountFro
 import { WithdrawAmountFromGoalRoute } from "./infra/api/express/routes/goal/WithdrawAmountFromGoal.express.route";
 import { LoginUseCase } from "./usecases/auth/Login.usecase";
 import { LoginRoute } from "./infra/api/express/routes/auth/Login.express.route";
+import { MeRoute } from "./infra/api/express/routes/auth/Me.express.route";
+import { LogoutRoute } from "./infra/api/express/routes/auth/Logout.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -72,6 +74,8 @@ async function main()
         const withdrawAmountFromGoalRoute = WithdrawAmountFromGoalRoute.create(withdrawAmountFromGoalUseCase);
         const loginUseCase = LoginUseCase.create(userRepository, jwtTokenRepository);
         const loginRoute = LoginRoute.create(loginUseCase);
+        const meRoute = MeRoute.create(findUserByIdUseCase);
+        const logoutRoute = LogoutRoute.create();
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -82,11 +86,13 @@ async function main()
           createGoalRoute,
           addAmountToGoalRoute,
           withdrawAmountFromGoalRoute,
-          findGoalByIdRoute,
           findGoalsByUserIdRoute,
+          findGoalByIdRoute,
           updateGoalRoute,
           deleteGoalRoute,
-          loginRoute
+          loginRoute,
+          meRoute,
+          logoutRoute
         ], ENV);
         api.start(PORT);
 
