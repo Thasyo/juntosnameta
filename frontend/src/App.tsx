@@ -1,23 +1,31 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Toaster } from "sonner";
-import { Route } from "react-router-dom";
-import { BrowserRouter, Routes } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Dashboard } from "./pages/dashboard/dashboard";
 import { GoalDetails } from "./pages/goals/[id]";
-import { Header } from "./components/header/Header";
+import { AuthPage } from "./pages/user/AuthPage";
+import { ProtectedRoute } from "./components/route/ProtectecRoute";
 
-function App()
-{
+const queryClient = new QueryClient();
+
+function App() {
   return (
-    <BrowserRouter>
-      <Toaster richColors position="top-right" />
-      <Header />
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/goals/:id" element={<GoalDetails />} />
-      </Routes>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Toaster richColors position="top-right" />
+        <Routes>
+          <Route path="/auth" element={<AuthPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/goals/:id" element={<GoalDetails />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
   );
 }
 
-export default App
-
+export default App;
