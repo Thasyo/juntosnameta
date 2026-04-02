@@ -41,9 +41,9 @@ import {
 } from "../ui/input-group"
 import { goalSchema, type GoalFormValues } from "../../services/validations/goalSchema"
 
-export function CreateGoalModal({ refetch, userId }: { refetch: () => void, userId: string }) 
+export function CreateGoalModal({ refetch }: { refetch: () => void }) 
 {
-    const [open, setOpen] = React.useState(false)
+    const [open, setOpen] = React.useState(false);
     const { execute: createGoal } = useCreateGoal();
 
     const form = useForm<GoalFormValues>({
@@ -52,8 +52,7 @@ export function CreateGoalModal({ refetch, userId }: { refetch: () => void, user
             title: "",
             description: "",
             targetAmount: 0,
-            deadline: undefined,
-            userID: userId, 
+            deadline: undefined
         },
     })
 
@@ -64,7 +63,6 @@ export function CreateGoalModal({ refetch, userId }: { refetch: () => void, user
 
             const payload = {
                 ...data,
-                userID: userId,
                 deadline: new Date(data.deadline).toISOString(), 
             }
             
