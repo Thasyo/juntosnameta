@@ -123,7 +123,9 @@ export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
     };
 
     return (
-        <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+        <div className="p-6 pb-32 bg-white rounded-xl shadow-sm border border-gray-100">
+            
+            {/* GRID */}
             <div className="flex justify-center w-full"> 
                 <div className="grid grid-cols-[repeat(auto-fit,96px)] justify-center gap-3 mb-8 w-full">
                     {steps.map((step, index) => (
@@ -131,10 +133,10 @@ export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
                             key={step.id}
                             onClick={() => toggleStep(index)}
                             className={`
-                            w-24 h-16 flex flex-col items-center justify-center rounded-lg border transition-all
+                            w-24 h-16 flex flex-col items-center justify-center rounded-lg border transition-all duration-200
                             ${step.isSelected 
-                                ? "border-emerald-500 bg-emerald-50 text-emerald-700" 
-                                : "border-gray-200 bg-white text-gray-400 hover:border-gray-300"
+                                ? "border-emerald-500 bg-emerald-50 text-emerald-700 scale-[1.03]" 
+                                : "border-gray-200 bg-white text-gray-400 hover:border-gray-300 hover:scale-[1.02]"
                             }
                             `}
                         >
@@ -145,56 +147,91 @@ export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
                 </div>
             </div>
 
-            <div className="flex items-center justify-between border-t pt-6">
-                <div className="text-sm text-gray-600">
-                    {delta === 0 ? (
-                        ''
-                    ) : (delta > 0 ? (
-                        <>
-                            Valor a ser guardado: <span className={`font-bold text-base ${delta >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
-                                R$ {delta.toFixed(2)}
-                            </span>
-                        </>
-                    ) : (
-                        <>
-                            Valor a ser retirado: <span className={`font-bold text-base ${delta >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
-                                R$ {delta.toFixed(2)}
-                            </span>
-                        </>
-                    )) }
-                </div>
+            {/* FLOATING BAR */}
+            <div className={`
+                fixed bottom-0 left-0 w-full z-50
+                transition-all duration-300
+                ${delta === 0 
+                    ? 'translate-y-full opacity-0 pointer-events-none' 
+                    : 'translate-y-0 opacity-100'
+                }
+            `}>
+                <div className="backdrop-blur-md bg-white/80 border-t shadow-lg px-6 py-4">
+                    <div className="max-w-5xl mx-auto flex items-center justify-between">
 
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <button 
-                        disabled={delta === 0}
-                        className="bg-[#00a36d] hover:bg-[#008f5f] disabled:opacity-50 text-white px-10 py-2.5 rounded-lg font-semibold transition-colors"
-                        >
-                        Salvar
-                        </button>
-                    </AlertDialogTrigger>
-                    
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Confirmar alteração?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Você está prestes a {delta > 0 ? "adicionar" : "remover"}{" "}
-                                <span className="text-[#00a36d] font-bold">R$ {Math.abs(delta).toFixed(2)}</span> na sua meta. 
-                                Deseja continuar?
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel className="hover:text-[#00a36d]">Cancelar</AlertDialogCancel>
-                            <AlertDialogAction 
-                                onClick={() => handleSave(delta)}
-                                disabled={isLoading}
-                                className="hover:bg-green-600 text-white border-none"
-                            >
-                                {isLoading ? "Salvando..." : "Confirmar"}
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+                        {/* TEXTO */}
+                        <div className="text-sm">
+                            {delta > 0 ? (
+                                <>
+                                    <span className="text-gray-600">Você vai guardar</span>{" "}
+                                    <span className="font-bold text-lg text-emerald-600">
+                                        R$ {delta.toFixed(2)}
+                                    </span>
+                                </>
+                            ) : (
+                                <>
+                                    <span className="text-gray-600">Você vai retirar</span>{" "}
+                                    <span className="font-bold text-lg text-red-500">
+                                        R$ {Math.abs(delta).toFixed(2)}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+
+                        {/* BOTÃO */}
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <button 
+                                    disabled={delta === 0}
+                                    className={`
+                                        px-8 py-2.5 rounded-lg font-semibold text-white transition-all
+                                        ${delta > 0 
+                                            ? 'bg-emerald-600 hover:bg-emerald-700' 
+                                            : 'bg-red-500 hover:bg-red-600'
+                                        }
+                                        disabled:opacity-50
+                                    `}
+                                >
+                                    Salvar
+                                </button>
+                            </AlertDialogTrigger>
+                            
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        Confirmar alteração?
+                                    </AlertDialogTitle>
+
+                                    <AlertDialogDescription>
+                                        Você está prestes a{" "}
+                                        <strong>
+                                            {delta > 0 ? "adicionar" : "remover"}
+                                        </strong>{" "}
+                                        <span className="text-emerald-600 font-bold">
+                                            R$ {Math.abs(delta).toFixed(2)}
+                                        </span>{" "}
+                                        na sua meta.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>
+                                        Cancelar
+                                    </AlertDialogCancel>
+
+                                    <AlertDialogAction 
+                                        onClick={() => handleSave(delta)}
+                                        disabled={isLoading}
+                                        className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    >
+                                        {isLoading ? "Salvando..." : "Confirmar"}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+
+                    </div>
+                </div>
             </div>
         </div>
     );
