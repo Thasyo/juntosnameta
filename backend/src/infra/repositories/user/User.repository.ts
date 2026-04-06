@@ -52,12 +52,9 @@ export class UserRepository implements UserGateway
                 where: { 
                     id: user.getId()
                 },
-                data: { 
-                    id: user.getId(),
+                data: {
                     name: user.getName(),
                     email: user.getEmail(),
-                    password: user.getHashedPassword(),
-                    createdAt: new Date(user.getcreatedAt()).toISOString(),
                     updatedAt: new Date().toISOString()
                 }
             });
@@ -108,6 +105,11 @@ export class UserRepository implements UserGateway
     {
         try
         {
+            if (!id)
+            {
+                throw new Error("O ID do usuário não foi fornecido.");
+            }
+
             const response = await this.prismaClient.User.findUnique({
                 where: { id: id }
             });
