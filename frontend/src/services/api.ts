@@ -41,7 +41,7 @@ export const api = {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(body.data),
+            body: JSON.stringify(body),
             credentials: 'include'
         });
 
