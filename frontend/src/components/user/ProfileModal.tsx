@@ -15,6 +15,7 @@ import { useAuth } from "../../hooks/auth/useAuth";
 import { useState } from "react";
 import { useUpdateUser } from "../../hooks/user/useUpdateUser";
 import { useNavigate } from "react-router-dom";
+import { updateUserSchema } from "../../services/validations/userSchema";
 
 export function ProfileModal({ children }: { children: React.ReactNode })
 {
@@ -36,7 +37,7 @@ export function ProfileModal({ children }: { children: React.ReactNode })
         {
             if (isAuthenticated) 
             {
-                
+
             } else {
                 toast.error("Erro ao carregar perfil.");
             }
@@ -47,6 +48,15 @@ export function ProfileModal({ children }: { children: React.ReactNode })
     {
         if (email === data.user.email) 
         {
+            setIsEditingEmail(false);
+            return;
+        }
+
+        const resultValidation = updateUserSchema.pick({ email: true }).safeParse({ email });
+
+        if (!resultValidation.success) {
+            toast.error(resultValidation.error?._zod.def[0].message);
+            setEmail(data.user.email);
             setIsEditingEmail(false);
             return;
         }
@@ -71,6 +81,17 @@ export function ProfileModal({ children }: { children: React.ReactNode })
     {
         if(userName === data.user.name)
         {
+            setIsEditingName(false);
+            return;
+        }
+
+        const resultValidation = updateUserSchema.pick({ name: true }).safeParse({ name: userName });
+
+        console.log(resultValidation.error?._zod.def[0].message);
+
+        if (!resultValidation.success) {
+            toast.error(resultValidation.error?._zod.def[0].message);
+            setUserName(data.user.name);
             setIsEditingName(false);
             return;
         }
@@ -127,6 +148,7 @@ export function ProfileModal({ children }: { children: React.ReactNode })
                     <div className="flex items-center gap-2 text-gray-600">
                         {isEditingEmail ? (
                             <input
+                                type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 autoFocus
@@ -153,6 +175,7 @@ export function ProfileModal({ children }: { children: React.ReactNode })
                     <div className="flex items-center gap-2 text-gray-600">
                         {isEditingName ? (
                             <input
+                                type="text"
                                 value={userName}
                                 onChange={(e) => setUserName(e.target.value)}
                                 autoFocus
