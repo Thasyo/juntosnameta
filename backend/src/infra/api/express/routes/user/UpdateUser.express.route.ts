@@ -4,7 +4,9 @@ import { UpdateUserInputDto, UpdateUserUseCase } from '../../../../../usecases/u
 import { User } from "../../../../../domain/user/entity/user.entity";
 
 export type UpdateUserResponseDto = {
-    user: User | null
+    success: boolean,
+    data: User | null,
+    message: string
 }
 
 export class UpdateUserRoute implements Route
@@ -12,7 +14,7 @@ export class UpdateUserRoute implements Route
     private constructor(
         private readonly path: string,
         private readonly method: HttpMethod,
-        private readonly updateUserService: UpdateUserUseCase 
+        private readonly updateUserService: UpdateUserUseCase
     ){}
 
     public static create(updateUserService: UpdateUserUseCase)
@@ -40,18 +42,26 @@ export class UpdateUserRoute implements Route
         {
             try
             {
-                const { id, name, email, password, createdAt, updatedAt } = request.body;
+                const authenticatedUserId = (request as any).userId;
+                const targetUserId = request.params.id; 
 
-                const user = User.with({
-                    id: id,
+                if (authenticatedUserId !== targetUserId) {
+                    response.status(403).json({
+                        success: false,
+                        message: "Permissão de acesso negada, tente novamente."
+                    });
+                    return;
+                }
+
+                const { name, email } = request.body;
+
+                const user = {
+                    id: authenticatedUserId,
                     name: name,
-                    email: email,
-                    hashedPassword: password,
-                    createdAt: createdAt,
-                    updateAt: updatedAt
-                })
+                    email: email
+                }
 
-                if(!id || !name || !email || !password || !createdAt || !updatedAt)
+                if(!name || !email )
                 {
                     response.status(400).json({
                         success: false,
@@ -66,12 +76,13 @@ export class UpdateUserRoute implements Route
                 const output: UpdateUserResponseDto = await this.updateUserService.execute(input);
 
                 response.status(200).json({
-                    success: true,
+                    success: output.success,
                     data: {
-                        id: output.user?.getId(),
-                        name: output.user?.getName(),
-                        email: output.user?.getEmail()
-                    }
+                        id: output.data?.getId(),
+                        name: output.data?.getName(),
+                        email: output.data?.getEmail()
+                    },
+                    message: output.message
                 });
 
             } catch(error) {
