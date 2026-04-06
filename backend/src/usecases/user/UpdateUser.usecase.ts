@@ -1,14 +1,19 @@
-import { genSaltSync, hashSync } from "bcrypt";
 import { User } from "../../domain/user/entity/user.entity";
 import type { UserGateway } from "../../domain/user/gateway/user.gateway";
 import type { UseCase } from "../usecase";
 
 export type UpdateUserInputDto = {
-    user: User;
+    user: {
+        id: string,
+        name: string,
+        email: string
+    }
 }
 
 export type UpdateUserOutputDto = {
-    user: User | null;
+    success: boolean,
+    data: User | null,
+    message: string
 };
 
 export class UpdateUserUseCase implements UseCase<UpdateUserInputDto, UpdateUserOutputDto>
@@ -21,27 +26,27 @@ export class UpdateUserUseCase implements UseCase<UpdateUserInputDto, UpdateUser
         return new UpdateUserUseCase(userGateway);
     }
 
-    public async execute(inputUser: UpdateUserInputDto): Promise<UpdateUserOutputDto> 
+    public async execute(input: UpdateUserInputDto): Promise<UpdateUserOutputDto> 
     {
 
-        const hashedPassword = hashSync(
-            inputUser.user.getHashedPassword(),
-            genSaltSync(10)
-        );
+        const user = await this.userGateway.findById(input.user.id);
 
-        const user = User.with({
-            id: inputUser.user.getId(),
-            name: inputUser.user.getName(),
-            email: inputUser.user.getEmail(),
-            hashedPassword: hashedPassword,
-            createdAt: inputUser.user.getcreatedAt(),
-            updateAt: inputUser.user.getUpdateAt()
+        if(!user)
+        {
+            throw new Error(`Usuário com id '${input.user.id}' não encontrado.`);
+        }
+
+        user.update({
+            name: input.user.name,
+            email: input.user.email
         });
 
         const updatedUser = await this.userGateway.update(user);
 
         return { 
-            user: updatedUser 
+            success: true,
+            data: updatedUser,
+            message: `usuário atualizado com sucesso!`
         };
     }
 }
