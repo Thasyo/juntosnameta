@@ -104,7 +104,6 @@ export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
         let result;
         if(delta > 0)
         {
-
             result = await addAmount(goal.data.id, Math.abs(delta));
 
         }else{
