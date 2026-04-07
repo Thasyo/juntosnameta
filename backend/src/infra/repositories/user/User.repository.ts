@@ -55,6 +55,7 @@ export class UserRepository implements UserGateway
                 data: {
                     name: user.getName(),
                     email: user.getEmail(),
+                    password: user.getHashedPassword(), 
                     updatedAt: new Date().toISOString()
                 }
             });
