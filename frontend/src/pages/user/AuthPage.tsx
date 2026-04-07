@@ -10,7 +10,7 @@ import logo from "../../assets/icon.png";
 import { useLogin } from "../../hooks/user/useLogin";
 import { useCreateUser } from "../../hooks/user/useCreateUser";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../hooks/auth/useAuth";
 import { useEffect } from "react";
@@ -119,7 +119,7 @@ export const AuthPage = () =>
                                 <div className="space-y-1">
                                     <div className="flex justify-between items-center">
                                         <Label htmlFor="password">Senha</Label>
-                                        <a href="#" className="text-[10px] text-emerald-600 hover:underline">Esqueceu a senha?</a>
+                                        <Link to={'/forgot-password'} className="text-[10px] text-emerald-600 hover:underline">Esqueceu sua senha?</Link>
                                     </div>
                                     <Input 
                                         {...registerLogin("password")} 
