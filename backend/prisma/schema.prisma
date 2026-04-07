@@ -15,7 +15,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  goals Goal[]
+  goals  Goal[]
+  orders Order[]
   passwordResets PasswordResetToken[]
 }
 
@@ -29,6 +30,7 @@ model Goal {
   user         User     @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   progress     GoalProgress?
+  pdfConfig PdfConfiguration?
   transactions GoalTransaction[]
 
   createdAt DateTime @default(now())
@@ -64,4 +66,63 @@ model PasswordResetToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+}
+
+model PdfConfiguration {
+  id               String   @id @default(uuid())
+  goalId           String   @unique
+  goal             Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  
+  themeColor       String   @default("emerald") // emerald, blue, purple, etc ou HEX
+  boxStyle         String   @default("square")  // square, rounded, minimalist, etc
+  background       String   @default("white")
+  
+  customTitle      String?
+  motivationalPhrase String?
+  showDeadline     Boolean  @default(true)
+  showSignature    Boolean  @default(false)
+  
+  layout           String   @default("grid")
+  valueDisplay     String   @default("full")
+  includeProgress  Boolean  @default(true)
+  includeHistory   Boolean  @default(false)
+  
+  format           String   @default("A4")
+  orientation      String   @default("vertical")
+  marginStyle      String   @default("compact")
+  isPrintOptimized Boolean  @default(false)
+  
+  isGamified       Boolean  @default(false)
+  iconStyle        String?
+
+  removeWatermark  Boolean  @default(false)
+  
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Order {
+  id              String        @id @default(uuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  goalId          String
+  
+  stripeSessionId String?       @unique
+  status          OrderStatus   @default(PENDING)
+  totalAmount     Decimal       @db.Decimal(10, 2)
+  currency        String        @default("BRL")
+  paymentMethod   String?
+  
+  items           OrderItem[]
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  description String
+  price       Decimal @db.Decimal(10, 2)
 }
