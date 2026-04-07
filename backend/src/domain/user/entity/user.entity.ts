@@ -65,12 +65,17 @@ export class User {
         return this.props.updateAt;
     }
 
-    public update(data: { name?: string; email?: string }): void {
+    public update(data: { name?: string; email?: string, password?: string }): void
+    {
         if (data.name) this.props.name = data.name;
         if (data.email) this.props.email = data.email;
+        if (data.password) this.props.hashedPassword = data.password;
+
+        this.props.updateAt = new Date().toISOString();
     }
 
-    public async validatePassword(plainPassword: string): Promise<boolean> {
+    public async validatePassword(plainPassword: string): Promise<boolean>
+    {
         return await bcrypt.compare(plainPassword, this.props.hashedPassword);
     }
 }
