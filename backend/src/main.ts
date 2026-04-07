@@ -33,6 +33,12 @@ import { LoginUseCase } from "./usecases/auth/Login.usecase";
 import { LoginRoute } from "./infra/api/express/routes/auth/Login.express.route";
 import { MeRoute } from "./infra/api/express/routes/auth/Me.express.route";
 import { LogoutRoute } from "./infra/api/express/routes/auth/Logout.express.route";
+import { ForgotPasswordUseCase } from "./usecases/auth/ForgotPassword.usecase";
+import { ForgotPasswordRoute } from "./infra/api/express/routes/auth/ForgotPassword.route";
+import { ResetPasswordUseCase } from "./usecases/auth/ResetPassword.usecase";
+import { ResetPasswordRoute } from "./infra/api/express/routes/auth/ResetPassword.route";
+import { NodemailerMailRepository } from "./infra/repositories/mail/NodeMailer.repository";
+import { PasswordResetTokenRepository } from "./infra/repositories/auth/PasswordResetToken.repository";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -44,6 +50,8 @@ async function main()
 
         const userRepository = UserRepository.create(prisma);
         const jwtTokenRepository = JwtTokenRepository.create();
+        const passwordResetToken = PasswordResetTokenRepository.create(prisma);
+        const mailRepository = NodemailerMailRepository.create();
         const goalRepository = GoalRepository.create(prisma);
         const goalProgressRepository = GoalProgressRepository.create(prisma);
         const goalTransactionRepository = GoalTransactionRepository.create(prisma); 
@@ -76,6 +84,10 @@ async function main()
         const loginRoute = LoginRoute.create(loginUseCase);
         const meRoute = MeRoute.create(findUserByIdUseCase);
         const logoutRoute = LogoutRoute.create();
+        const forgotPasswordUseCase = ForgotPasswordUseCase.create(userRepository, passwordResetToken, mailRepository);
+        const forgotPasswordRoute = ForgotPasswordRoute.create(forgotPasswordUseCase);
+        const resetPasswordUseCase = ResetPasswordUseCase.create(userRepository, passwordResetToken);
+        const resetPasswordRoute = ResetPasswordRoute.create(resetPasswordUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -92,7 +104,9 @@ async function main()
           deleteGoalRoute,
           loginRoute,
           meRoute,
-          logoutRoute
+          logoutRoute,
+          forgotPasswordRoute,
+          resetPasswordRoute
         ], ENV);
         api.start(PORT);
 
