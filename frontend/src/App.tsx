@@ -6,6 +6,8 @@ import { Dashboard } from "./pages/dashboard/dashboard";
 import { GoalDetails } from "./pages/goals/[id]";
 import { AuthPage } from "./pages/user/AuthPage";
 import { ProtectedRoute } from "./components/route/ProtectecRoute";
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 
 const queryClient = new QueryClient();
 
@@ -16,6 +18,8 @@ function App() {
         <Toaster richColors position="top-right" />
         <Routes>
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />}/>
+          <Route path="/reset-password" element={<ResetPasswordPage />}/>
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/goals/:id" element={<GoalDetails />} />
