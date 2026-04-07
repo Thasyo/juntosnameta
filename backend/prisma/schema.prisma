@@ -16,6 +16,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   goals Goal[]
+  passwordResets PasswordResetToken[]
 }
 
 model Goal {
@@ -53,4 +54,14 @@ model GoalTransaction {
   createdAt DateTime @default(now())
 
   goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
 }
