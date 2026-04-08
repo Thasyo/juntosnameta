@@ -99,7 +99,21 @@ export class ApiExpress implements Api {
             const path = route.getPath();
             const method = route.getHttpMethod();
             const handler = route.getHandler();
-            if (path === "/auth/me" || path.startsWith("/goals") || path.startsWith("/users/:id")) {
+            
+            if (path === "/webhooks/stripe")
+            {
+                this.app[method](
+                    path, 
+                    express.raw({ type: 'application/json' }), 
+                    handler
+                );
+            } else if (
+                path === "/auth/me" || 
+                path.startsWith("/goals") || 
+                path.startsWith("/users/:id") ||
+                path.startsWith("/pdf/checkout") || 
+                path.startsWith("/pdf/download")
+            ) {
                 this.app[method](path, authMiddleware, handler);
             } else {
                 this.app[method](path, handler);
