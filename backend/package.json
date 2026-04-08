@@ -23,6 +23,7 @@
     "@types/morgan": "^1.9.10",
     "@types/node": "^25.0.9",
     "@types/nodemailer": "^8.0.0",
+    "@types/stripe": "^8.0.416",
     "@types/uuid": "^10.0.0",
     "dotenv": "^17.3.1",
     "jest": "^30.2.0",
@@ -37,10 +38,13 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "express": "^5.2.1",
+    "handlebars": "^4.7.9",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.10.1",
     "nodemailer": "^8.0.4",
+    "puppeteer": "^24.40.0",
+    "stripe": "^22.0.0",
     "uuid": "^13.0.0"
   }
 }
