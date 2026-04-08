@@ -127,7 +127,7 @@ export class GoalRepository implements GoalGateway
                 description: response.description,
                 targetAmount: response.targetAmount,
                 deadline: response.deadline,
-                userID: response.userID,
+                userID: response.userId,
                 createdAt: response.createdAt,
                 updatedAt: response.updatedAt
             });
