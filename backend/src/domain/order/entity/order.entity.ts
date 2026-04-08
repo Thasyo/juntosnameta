@@ -94,6 +94,11 @@ export class Order
         return this.props.stripeSessionId; 
     }
 
+    public getGoalId()
+    {
+        return this.props.goalId;
+    }
+
     public markAsPaid(paymentMethod: string): void
     {
         if (this.props.status !== OrderStatus.PENDING)
