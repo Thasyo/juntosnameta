@@ -39,6 +39,16 @@ import { ResetPasswordUseCase } from "./usecases/auth/ResetPassword.usecase";
 import { ResetPasswordRoute } from "./infra/api/express/routes/auth/ResetPassword.route";
 import { NodemailerMailRepository } from "./infra/repositories/mail/NodeMailer.repository";
 import { PasswordResetTokenRepository } from "./infra/repositories/auth/PasswordResetToken.repository";
+import { PdfConfigurationRepository } from "./infra/repositories/pdfConfiguration/pdfConfiguration.repository";
+import { OrderRepository } from "./infra/repositories/order/order.repository";
+import { StripePaymentGateway } from "./infra/repositories/payment/stripe.payment.gateway";
+import { PuppeteerPdfGenerator } from "./infra/repositories/pdfConfiguration/puppeteerPdfGenerator.repository";
+import { CreatePdfOrderUseCase } from "./usecases/pdfConfiguration/createPdfOrder.usecase";
+import { ConfirmPdfPaymentUseCase } from "./usecases/pdfConfiguration/confirmPdfPayment.usecase";
+import { DownloadPdfUseCase } from "./usecases/pdfConfiguration/downloadPdf.usecase";
+import { CreatePdfOrderRoute } from "./infra/api/express/routes/pdfConfiguration/createPdfOrder.express.route";
+import { StripeWebhookRoute } from "./infra/api/express/routes/payment/stripeWebhook.express.route";
+import { DownloadPdfRoute } from "./infra/api/express/routes/pdfConfiguration/downloadPdf.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -55,6 +65,10 @@ async function main()
         const goalRepository = GoalRepository.create(prisma);
         const goalProgressRepository = GoalProgressRepository.create(prisma);
         const goalTransactionRepository = GoalTransactionRepository.create(prisma); 
+        const pdfConfigRepository = PdfConfigurationRepository.create(prisma);
+        const orderRepository = OrderRepository.create(prisma);
+        const stripeGateway = StripePaymentGateway.create(process.env.STRIPE_SECRET_KEY as string);
+        const pdfGenerator = new PuppeteerPdfGenerator();
 
         const createUserUseCase = CreateUserUseCase.create(userRepository);
         const createUserRoute = CreateUserRoute.create(createUserUseCase);
@@ -88,6 +102,12 @@ async function main()
         const forgotPasswordRoute = ForgotPasswordRoute.create(forgotPasswordUseCase);
         const resetPasswordUseCase = ResetPasswordUseCase.create(userRepository, passwordResetToken);
         const resetPasswordRoute = ResetPasswordRoute.create(resetPasswordUseCase);
+        const createPdfOrderUseCase = CreatePdfOrderUseCase.create(pdfConfigRepository,orderRepository,stripeGateway);
+        const confirmPdfPaymentUseCase = ConfirmPdfPaymentUseCase.create(orderRepository);
+        const downloadPdfUseCase = DownloadPdfUseCase.create(pdfConfigRepository,orderRepository,goalRepository,pdfGenerator);
+        const createPdfOrderRoute = CreatePdfOrderRoute.create(createPdfOrderUseCase);
+        const stripeWebhookRoute = StripeWebhookRoute.create(confirmPdfPaymentUseCase);
+        const downloadPdfRoute = DownloadPdfRoute.create(downloadPdfUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -106,7 +126,10 @@ async function main()
           meRoute,
           logoutRoute,
           forgotPasswordRoute,
-          resetPasswordRoute
+          resetPasswordRoute,
+          createPdfOrderRoute,
+          stripeWebhookRoute,
+          downloadPdfRoute
         ], ENV);
         api.start(PORT);
 
