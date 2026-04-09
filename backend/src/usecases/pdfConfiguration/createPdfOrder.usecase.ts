@@ -30,16 +30,22 @@ export class CreatePdfOrderUseCase implements UseCase<CreatePdfOrderInputDto, Cr
         return new CreatePdfOrderUseCase(pdfConfigGateway, orderGateway, paymentGateway);
     }
 
-    public async execute(input: CreatePdfOrderInputDto): Promise<CreatePdfOrderOutputDto> 
+    public async execute(input: CreatePdfOrderInputDto): Promise<CreatePdfOrderOutputDto>
     {
-        const pdfConfig = PdfConfiguration.create(input);
+        let pdfConfig = await this.pdfConfigGateway.findByGoalId(input.goalId);
+
+        if (!pdfConfig) {
+            pdfConfig = PdfConfiguration.create(input);
+        } else {
+            pdfConfig.update(input);
+        }
 
         await this.pdfConfigGateway.save(pdfConfig);
 
         const order = Order.create({
             userId: input.userId,
             goalId: input.goalId,
-            items: pdfConfig.getPriceBreakdown()
+            items: pdfConfig.getPriceBreakdown() 
         });
 
         const { sessionId, checkoutUrl } = await this.paymentGateway.createCheckoutSession(order);
@@ -47,8 +53,8 @@ export class CreatePdfOrderUseCase implements UseCase<CreatePdfOrderInputDto, Cr
         order.setStripeSessionId(sessionId);
         await this.orderGateway.create(order);
 
-        return {
-            checkoutUrl: checkoutUrl
+        return { 
+            checkoutUrl 
         };
     }
 }
