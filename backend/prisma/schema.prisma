@@ -70,36 +70,43 @@ model PasswordResetToken {
 }
 
 model PdfConfiguration {
-  id               String   @id @default(uuid())
-  goalId           String   @unique
-  goal             Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  id                 String            @id @default(uuid())
+  goalId             String            @unique
+  goal               Goal              @relation(fields: [goalId], references: [id], onDelete: Cascade)
   
-  themeColor       String   @default("emerald") // emerald, blue, purple, etc ou HEX
-  boxStyle         String   @default("square")  // square, rounded, minimalist, etc
-  background       String   @default("white")
+  themeColor         String            @default("emerald")
+  useDarkTheme       Boolean           @default(false)
+  backgroundTexture  String            @default("NONE") 
   
-  customTitle      String?
+  layoutType         String        @default("GRID")
+  boxStyle           String          @default("SQUARE")
+  
+  customTitle        String?
   motivationalPhrase String?
-  showDeadline     Boolean  @default(true)
-  showSignature    Boolean  @default(false)
+  showCountdown      Boolean           @default(true)
+  showSignature      Boolean           @default(false)
+  userPhotoUrl       String?
   
-  layout           String   @default("grid")
-  valueDisplay     String   @default("full")
-  includeProgress  Boolean  @default(true)
-  includeHistory   Boolean  @default(false)
+  isGamified         Boolean           @default(false)
+  iconStyle          String            @default("check")
+  showMilestones     Boolean           @default(false)
+  showHabitTracker   Boolean           @default(false)
   
-  format           String   @default("A4")
-  orientation      String   @default("vertical")
-  marginStyle      String   @default("compact")
-  isPrintOptimized Boolean  @default(false)
+  showQRCode         Boolean           @default(false)
+  removeWatermark    Boolean           @default(false)
   
-  isGamified       Boolean  @default(false)
-  iconStyle        String?
+  pageSize           String            @default("A4") // A4, A5
+  orientation        String            @default("vertical") // vertical, horizontal
+  marginStyle        String            @default("compact") // compact, spacious
 
-  removeWatermark  Boolean  @default(false)
-  
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  valueDisplay       String            @default("FULL")
+  includeProgress    Boolean           @default(true)
+  includeHistory     Boolean           @default(false)
+  isPrintOptimized   Boolean           @default(false)
+
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
 }
 
 model Order {
