@@ -35,17 +35,7 @@ export class DownloadPdfUseCase implements UseCase<DownloadPdfInputDto, Download
 
     public async execute(input: DownloadPdfInputDto): Promise<DownloadPdfOutputDto> 
     {
-        const goal = await this.goalGateway.findById(input.goalId);
-
-        // ADICIONE ESTES LOGS
-        console.log("--- DEBUG DOWNLOAD ---");
-        console.log("ID da Meta vindo da URL:", input.goalId);
-        console.log("ID do Usuário vindo do TOKEN:", input.userId);
-        if (goal) {
-            console.log("ID do Dono da Meta no Banco:", goal.getUserID());
-        } else {
-            console.log("ERRO: Meta não encontrada no banco com esse ID.");
-        }   
+        const goal = await this.goalGateway.findById(input.goalId); 
 
         if (!goal || goal.getUserID() !== input.userId) 
         {
