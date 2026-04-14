@@ -60,7 +60,7 @@ export class DownloadPdfUseCase implements UseCase<DownloadPdfInputDto, Download
 
         return {
             pdfBuffer,
-            fileName: `Meta-${goal.getTitle().replace(/\s+/g, '-')}.pdf`
+            fileName: `${goal.getTitle().replace(/[^\w\s]/gi, '').replace(/\s+/g, '-')}.pdf`
         };
     }
 }
