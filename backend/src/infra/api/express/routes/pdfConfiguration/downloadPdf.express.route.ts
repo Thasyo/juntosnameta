@@ -51,7 +51,11 @@ export class DownloadPdfRoute implements Route
                 const { pdfBuffer, fileName } = await this.usecase.execute({ goalId, userId });
 
                 response.setHeader("Content-Type", "application/pdf");
-                response.setHeader("Content-Disposition", `attachment; filename=${fileName}`);
+                response.setHeader(
+                    "Content-Disposition",
+                    `attachment; filename=${fileName}`
+                );
+                response.setHeader("Content-Length", pdfBuffer.length);
                 
                 response.status(200).send(pdfBuffer);
             } catch (error) {
