@@ -10,6 +10,7 @@ export type CreatePdfOrderInputDto = CreatePdfConfigurationProps & {
 };
 
 export type CreatePdfOrderOutputDto = {
+    client_secret: string;
     checkoutUrl: string;
 };
 
@@ -48,12 +49,13 @@ export class CreatePdfOrderUseCase implements UseCase<CreatePdfOrderInputDto, Cr
             items: pdfConfig.getPriceBreakdown() 
         });
 
-        const { sessionId, checkoutUrl } = await this.paymentGateway.createCheckoutSession(order);
+        const { sessionId, checkoutUrl, client_secret } = await this.paymentGateway.createCheckoutSession(order);
 
         order.setStripeSessionId(sessionId);
         await this.orderGateway.create(order);
 
-        return { 
+        return {
+            client_secret,
             checkoutUrl 
         };
     }
