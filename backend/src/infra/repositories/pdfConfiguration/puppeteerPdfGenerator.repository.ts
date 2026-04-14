@@ -37,7 +37,7 @@ export class PuppeteerPdfGenerator implements PdfGeneratorGateway {
                 WHITEGOLD: '#bf953f'
             };
 
-            const primary = palette[themeColor] || palette.esmeralda;
+            const primary = palette[themeColor] || palette.EMERALD;
             
             return {
                 primary,
