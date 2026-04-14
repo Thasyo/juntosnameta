@@ -50,7 +50,13 @@ export class ApiExpress implements Api {
                 )
             );
         }
-        this.app.use(express.json({ limit: "10kb" }));
+        this.app.use((req, res, next) =>
+        {
+            if (req.originalUrl === "/webhooks/stripe") {
+                return next();
+            }
+            express.json({ limit: "10kb" })(req, res, next);
+        });
         this.addRoutes(routes);
     }
 
