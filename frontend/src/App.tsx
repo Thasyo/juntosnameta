@@ -8,6 +8,7 @@ import { AuthPage } from "./pages/user/AuthPage";
 import { ProtectedRoute } from "./components/route/ProtectecRoute";
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { ConfirmPaymentPage } from './pages/payment/ConfirmPayment';
 
 const queryClient = new QueryClient();
 
@@ -23,6 +24,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/goals/:id" element={<GoalDetails />} />
+            <Route path="/payment/success" element={<ConfirmPaymentPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
