@@ -29,25 +29,33 @@ export class StripeWebhookRoute implements Route
         return this.method; 
     }
 
-    public getHandler() 
+    public getHandler()
     {
-        return async (request: Request, response: Response) => 
+        return async (request: Request, response: Response) =>
         {
-            try 
+            try
             {
-                // No mundo real, aqui você validaria o 'stripe-signature'
-                const { id: stripeSessionId, payment_method_types } = request.body.data.object;
+                // PRODUÇÃO: fazer a validação do stripe-signature
+                const body = request.body instanceof Buffer ? JSON.parse(request.body.toString()) : request.body;
 
-                await this.usecase.execute({
-                    stripeSessionId,
-                    paymentMethod: payment_method_types?.[0] || "unknown"
-                });
+                const event = body;
 
-                response.status(200).send();
+                if (event.type === 'checkout.session.completed')
+                {
+                    const session = event.data.object;
+                    const stripeSessionId = session.id;
+
+                    await this.usecase.execute({
+                        stripeSessionId,
+                        paymentMethod: session.payment_method_types?.[0] || "card"
+                    });
+                }
+
+                response.status(200).json({ received: true });
+
             } catch (error) {
-                response.status(400).json({ 
-                    success: false 
-                });
+                console.error("❌ Erro no Webhook:", error);
+                response.status(400).send("Erro interno ao processar webhook");
             }
         };
     }
