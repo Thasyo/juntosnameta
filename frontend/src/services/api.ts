@@ -16,6 +16,18 @@ export const api = {
         return data;
     },
 
+    getPdf: async (url: string) => {
+        const response = await fetch(`${BASE_URL}${url}`, {
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error("Erro na requisição");
+        }
+
+        return response.blob();
+    },
+
     post: async(url: string, body?: object) => {
         const response = await fetch(`${BASE_URL}${url}`, {
             method: 'POST',
