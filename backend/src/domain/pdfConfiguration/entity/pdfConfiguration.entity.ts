@@ -67,38 +67,6 @@ export class PdfConfiguration {
             { description: "Geração de PDF Personalizado (Base)", price: this.BASE_PRICE }
         ];
 
-        if (this.props.themeColor !== ThemeColorTypes.EMERALD) {
-            items.push({ description: `Adicional: Cor ${this.props.themeColor}`, price: 1.99 });
-        }
-
-        if (this.props.useDarkTheme) {
-            items.push({ description: "Adicional: Modo Dark", price: 1.99 });
-        }
-
-        if (this.props.boxStyle !== BoxStylesType.SQUARE) {
-            items.push({ description: `Adicional: Estilo ${this.props.boxStyle}`, price: 0.99 });
-        }
-
-        if(this.props.customTitle !== '' || this.props.customTitle.length !== 0) {
-            items.push({ description: `Adicional: Título customizado`, price: 0.50 });
-        }
-
-        if(this.props.motivationalPhrase !== '' || this.props.motivationalPhrase.length !== 0) {
-            items.push({ description: `Adicional: Frase motivacional'`, price: 1.99 });
-        }
-
-        if(this.props.showSignature) {
-            items.push({ description: `Adicional: Assinatura de Compromisso'`, price: 0.90 });
-        }
-
-        if(this.props.orientation !== 'VERTICAL') {
-            items.push({ description: `Adicional: Orientação da página (${this.props.orientation})'`, price: 0.90 });
-        }
-
-        if(this.props.marginStyle !== 'SPACIOUS') {
-            items.push({ description: `Adicional: Estilo da Margem (${this.props.marginStyle})'`, price: 0.90 });
-        }
-
         if(this.props.showQRCode) {
             items.push({ description: "Upgrade: Adicionar QRCode da Meta", price: 2.49 });
         }
@@ -111,16 +79,8 @@ export class PdfConfiguration {
             items.push({ description: "Upgrade: Modo Gamificado", price: 4.99 });
         }
 
-        if(this.props.showCountdown) {
-            items.push({ description: "Upgrade: Adicionar Temporizador", price: 0.99 });
-        }
-
-        if(this.props.userPhotoUrl !== '' || this.props.userPhotoUrl.length > 0) {
-            items.push({ description: "Upgrade: Adicionar Foto à Meta", price: 3.99 });
-        }
-
         if(this.props.isPrintOptimized) {
-            items.push({ description: "Upgrade: Impressão otimizada", price: 1.99 });
+            items.push({ description: "Upgrade: Otimizar para Impressão", price: 0.99 });
         }
 
         return items;
