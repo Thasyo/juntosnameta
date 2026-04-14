@@ -10,7 +10,7 @@ export function AuthLayout({ children, activeTab }: AuthLayoutProps)
     return (
         <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50/50 p-4 font-sans">
         <div className="flex flex-col items-center mb-8">
-            <img src={logo} alt="Juntos na Meta" className="h-16 mb-2" />
+            <img src={logo} alt="Juntos na Meta" className="h-30" />
             <p className="text-sm italic text-slate-600">
             Organize suas finanças e alcance seus objetivos.
             </p>
