@@ -112,9 +112,9 @@ model PdfConfiguration {
 model Order {
   id              String        @id @default(uuid())
   userId          String
-  user            User          @relation(fields: [userId], references: [id])
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
   goalId          String
-  goal            Goal        @relation(fields: [goalId], references: [id])
+  goal            Goal        @relation(fields: [goalId], references: [id], onDelete: Cascade)
   
   stripeSessionId String?       @unique
   status          String        @default("PENDING")
