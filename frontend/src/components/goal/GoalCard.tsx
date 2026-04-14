@@ -1,14 +1,17 @@
-import { Trash2, Target, ArrowRight } from "lucide-react";
+import { Trash2, Target, ArrowRight, FileDown } from "lucide-react";
 import { Button } from "../ui/button";
 import { Progress } from "../ui/progress";
 import { Link } from "react-router-dom";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "../ui/alert-dialog";
 import { useDeleteGoal } from "../../hooks/goal/useDeleteGoal";
 import { toast } from "sonner";
+import { useState } from "react";
+import { GeneratePdfModal } from "../pdf/GeneratePdfModal";
 
 export const GoalCard = ({ goal, onDeleteSuccess }: any) => 
 {
   const { execute: deleteGoal, loading } = useDeleteGoal();
+  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
 
   const handleDelete = async() => 
   {
@@ -74,15 +77,30 @@ export const GoalCard = ({ goal, onDeleteSuccess }: any) =>
           <Progress style={{ width: `${goal.progress}%` }} className="bg-emerald-500 h-full rounded-full transition-all duration-500" />
         </div>
 
-        <Link to={`/goals/${goal.id}`}>
-          <Button 
-            variant="link" 
-            className="p-0 h-auto text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-2"
+        <div className="flex justify-between items-center gap-6">
+          <Link to={`/goals/${goal.id}`}>
+            <Button 
+              variant="link" 
+              className="p-0 h-auto text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-2"
+            >
+              Ver tabela <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+          <Button
+            variant="default"
+            onClick={() => setIsPdfModalOpen(true)}
+            className="px-4 h-9 bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-95"
           >
-            Ver tabela <ArrowRight className="h-4 w-4" />
+            <FileDown className="h-4 w-4" />
+            Gerar PDF
           </Button>
-        </Link>
+        </div>
       </div>
+      <GeneratePdfModal
+        goal={goal} 
+        open={isPdfModalOpen} 
+        onOpenChange={setIsPdfModalOpen} 
+      />
     </div>
   );
 };
