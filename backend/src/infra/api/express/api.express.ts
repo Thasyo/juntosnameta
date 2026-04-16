@@ -118,7 +118,8 @@ export class ApiExpress implements Api {
                 path.startsWith("/goals") || 
                 path.startsWith("/users/:id") ||
                 path.startsWith("/pdf/checkout") || 
-                path.startsWith("/pdf/download")
+                path.startsWith("/pdf/download") ||
+                path.startsWith("/pdf/preview")
             ) {
                 this.app[method](path, authMiddleware, handler);
             } else {
