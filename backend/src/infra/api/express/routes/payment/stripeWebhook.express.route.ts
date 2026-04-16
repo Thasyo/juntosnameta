@@ -19,13 +19,11 @@ export class StripeWebhookRoute implements Route
         );
     }
 
-    public getPath(): string
-    {  
+    public getPath(): string {  
         return this.path; 
     }
 
-    public getHttpMethod(): HttpMethod 
-    { 
+    public getHttpMethod(): HttpMethod { 
         return this.method; 
     }
 
@@ -35,26 +33,48 @@ export class StripeWebhookRoute implements Route
         {
             try
             {
-                // PRODUÇÃO: fazer a validação do stripe-signature
-                const body = request.body instanceof Buffer ? JSON.parse(request.body.toString()) : request.body;
+                const isBuffer = request.body instanceof Buffer;
 
-                const event = body;
+                const rawBody = isBuffer 
+                    ? request.body.toString() 
+                    : JSON.stringify(request.body);
+
+                const event = isBuffer 
+                    ? JSON.parse(request.body.toString()) 
+                    : request.body;
+
+                if (!event?.type) {
+                    console.error("Evento inválido (sem type)");
+                    response.status(400).json({ error: "Evento inválido" });
+                }
 
                 if (event.type === 'checkout.session.completed')
                 {
                     const session = event.data.object;
-                    const stripeSessionId = session.id;
 
-                    await this.usecase.execute({
-                        stripeSessionId,
-                        paymentMethod: session.payment_method_types?.[0] || "card"
-                    });
+                    if (!session.metadata || Object.keys(session.metadata).length === 0) {
+                        console.warn("⚠️ METADATA VAZIA — PROVÁVEL ERRO AQUI");
+                    }
+
+                    try
+                    {
+                        const result = await this.usecase.execute({
+                            stripeSessionId: session.id,
+                            paymentMethod: session.payment_method_types?.[0] || "card"
+                        });
+                    } 
+                    catch (err)
+                    {
+                        console.error("ERRO NO USECASE:", err);
+                    }
                 }
 
                 response.status(200).json({ received: true });
 
-            } catch (error) {
-                console.error("❌ Erro no Webhook:", error);
+            } 
+            catch (error) 
+            {
+                console.error("💥 ERRO GERAL NO WEBHOOK:", error);
                 response.status(400).send("Erro interno ao processar webhook");
             }
         };
