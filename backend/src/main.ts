@@ -49,6 +49,8 @@ import { DownloadPdfUseCase } from "./usecases/pdfConfiguration/downloadPdf.usec
 import { CreatePdfOrderRoute } from "./infra/api/express/routes/pdfConfiguration/createPdfOrder.express.route";
 import { StripeWebhookRoute } from "./infra/api/express/routes/payment/stripeWebhook.express.route";
 import { DownloadPdfRoute } from "./infra/api/express/routes/pdfConfiguration/downloadPdf.express.route";
+import { PreviewPdfUseCase } from "./usecases/pdfConfiguration/previewPdf.usecase";
+import { PreviewPdfRoute } from "./infra/api/express/routes/pdfConfiguration/previewPdf.express.route";
 
 const ENV = (process.env.NODE_ENV ?? "development") as "development" | "production";
 const PORT = Number(process.env.PORT ?? 3000);
@@ -105,9 +107,11 @@ async function main()
         const createPdfOrderUseCase = CreatePdfOrderUseCase.create(pdfConfigRepository,orderRepository,stripeGateway);
         const confirmPdfPaymentUseCase = ConfirmPdfPaymentUseCase.create(orderRepository);
         const downloadPdfUseCase = DownloadPdfUseCase.create(pdfConfigRepository,orderRepository,goalRepository,pdfGenerator);
+        const previewPdfUseCase = PreviewPdfUseCase.create(goalRepository,pdfGenerator);
         const createPdfOrderRoute = CreatePdfOrderRoute.create(createPdfOrderUseCase);
         const stripeWebhookRoute = StripeWebhookRoute.create(confirmPdfPaymentUseCase);
         const downloadPdfRoute = DownloadPdfRoute.create(downloadPdfUseCase);
+        const previewPdfRoute = PreviewPdfRoute.create(previewPdfUseCase);
 
         const api = ApiExpress.create([
           createUserRoute,
@@ -129,7 +133,8 @@ async function main()
           resetPasswordRoute,
           createPdfOrderRoute,
           stripeWebhookRoute,
-          downloadPdfRoute
+          downloadPdfRoute,
+          previewPdfRoute
         ], ENV);
         api.start(PORT);
 
