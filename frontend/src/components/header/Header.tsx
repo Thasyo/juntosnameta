@@ -1,4 +1,4 @@
-import { User, Menu, LayoutDashboard, History, Settings, LogOut } from "lucide-react";
+import { User, Menu, LayoutDashboard, Settings, CoinsIcon, LogOut } from "lucide-react";
 import logo1 from "../../assets/logo1.png";
 import logo2 from "../../assets/logo2.png";
 import { Button } from "../ui/button";
@@ -21,14 +21,16 @@ import {
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/auth/useAuth";
 import { ProfileModal } from "../user/ProfileModal";
+import { useState } from "react";
 
 export const Header = () => 
 {
   const { signOut, data } = useAuth();
+  const [open, setOpen] = useState(false);
 
   const navLinks = [
     { label: "Minhas Metas", href: "/", icon: LayoutDashboard },
-    //{ label: "Histórico", href: "/transactions", icon: History },
+    //{ label: "Minha Assinatura", href: "#", icon: CoinsIcon },
   ];
 
   return (
@@ -78,7 +80,7 @@ export const Header = () =>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Sheet>
+          <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden bg-slate-100">
                 <Menu className="h-6 w-6 text-green-800" />
@@ -105,7 +107,7 @@ export const Header = () =>
                 <div className="space-y-1">
                   <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest px-3 mb-3 opacity-70">Navegação</p>
                   {navLinks.map((link) => (
-                    <Link key={link.href} to={link.href} className="flex gap-2 px-3 py-2 text-sm font-medium hover:text-emerald-600 transition-colors">
+                    <Link key={link.href} to={link.href} onClick={() => setOpen(false)} className="flex gap-2 px-3 py-2 text-sm font-medium hover:text-emerald-600 transition-colors">
                       <link.icon className="h-5 w-5" /> {link.label}
                     </Link>
                   ))}

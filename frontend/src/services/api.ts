@@ -17,15 +17,20 @@ export const api = {
     },
 
     getPdf: async (url: string) => {
-        const response = await fetch(`${BASE_URL}${url}`, {
-            credentials: 'include'
-        });
+        try
+        {
+            const response = await fetch(`${BASE_URL}${url}`, {
+                credentials: 'include'
+            });
 
-        if (!response.ok) {
-            throw new Error("Erro na requisição");
+            if (!response.ok) {
+                throw new Error("Erro na requisição");
+            }
+
+            return response.blob();
+        } catch(error) {
+            throw new Error(`Erro na requisição: ${error}`);
         }
-
-        return response.blob();
     },
 
     post: async(url: string, body?: object) => {
@@ -43,6 +48,25 @@ export const api = {
         if (!response.ok) {
             throw new Error(data.message || "Erro na requisição");
         }
+
+        return data;
+    },
+
+    postPdf: async(url: string, body: object) => {
+        const response = await fetch(`${BASE_URL}${url}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify(body),
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error("Erro na requisição");
+        }
+
+        const data = await response.blob();
 
         return data;
     },
