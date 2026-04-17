@@ -23,7 +23,7 @@ export class PuppeteerPdfGenerator implements PdfGeneratorGateway {
 
         let qrCodeBase64 = '';
         if (props.showQRCode) {
-            const goalUrl = `${process.env.ALLOWED_ORIGINS}/goals/${goalData.getId()}`;
+            const goalUrl = `${process.env.APP_URL}/goals/${goalData.getId()}`;
             qrCodeBase64 = await QRCode.toDataURL(goalUrl);
         }
 
@@ -659,7 +659,16 @@ export class PuppeteerPdfGenerator implements PdfGeneratorGateway {
         const template = handlebars.compile(htmlTemplate);
         const html = template(context);
 
-        const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+        const browser = await puppeteer.launch({ 
+            headless: true,
+            executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
+            args: [
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
+                '--disable-gpu'
+            ]
+        });
         try {
             const page = await browser.newPage();
             await page.setContent(html, { waitUntil: 'networkidle0' });
