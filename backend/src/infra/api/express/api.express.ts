@@ -64,8 +64,10 @@ export class ApiExpress implements Api {
         const allowedOrigins =
         env === "production"
             ? (process.env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean)
-            : ["http://localhost:3000", "http://localhost:5173"];
-
+            : [
+                "http://localhost",
+                "http://127.0.0.1",
+            ];
         return {
         origin: (origin, callback) => {
             if (!origin && env === "development") return callback(null, true);
