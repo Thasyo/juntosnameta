@@ -28,8 +28,6 @@ Thumbs.db
 /backend/coverage/
 *.lcov
 
-/backend/prisma/migrations/
-
 /backend/uploads/
 /backend/tmp/
 
