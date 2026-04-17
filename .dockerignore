@@ -1,0 +1,24 @@
+# Dependências
+**/node_modules
+
+# Builds
+**/dist
+**/.vite
+**/build
+
+# Env
+**/.env
+.env
+
+# Git
+.git
+
+# Logs
+*.log
+
+# Testes
+coverage
+
+# Sistema
+.DS_Store
+Thumbs.db

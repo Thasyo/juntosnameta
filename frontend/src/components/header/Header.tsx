@@ -1,4 +1,4 @@
-import { User, Menu, LayoutDashboard, Settings, CoinsIcon, LogOut } from "lucide-react";
+import { User, Menu, LayoutDashboard, Settings, /*CoinsIcon,*/ LogOut } from "lucide-react";
 import logo1 from "../../assets/logo1.png";
 import logo2 from "../../assets/logo2.png";
 import { Button } from "../ui/button";

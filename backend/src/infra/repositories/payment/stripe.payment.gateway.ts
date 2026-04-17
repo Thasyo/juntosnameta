@@ -35,8 +35,8 @@ export class StripePaymentGateway implements PaymentGateway
             payment_method_types: ['card'],
             line_items: lineItems,
             mode: 'payment',
-            success_url: `${process.env.ALLOWED_ORIGINS}/payment/success?session_id={CHECKOUT_SESSION_ID}&goalId=${order.getGoalId()}`,
-            cancel_url: `${process.env.ALLOWED_ORIGINS}/payment/cancel`,
+            success_url: `${process.env.APP_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}&goalId=${order.getGoalId()}`,
+            cancel_url: `${process.env.APP_URL}/payment/cancel`,
             metadata: {
                 orderId: order.getId(),
                 goalId: order.getGoalId()
