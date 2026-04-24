@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\backend\\\\src\" -Recurse -Directory | Select-Object FullName | ForEach-Object {$_.FullName.Replace\\(\"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\backend\\\\src\\\\\", \"\"\\)} | Sort-Object)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\frontend\\\\src\" -Recurse -Directory | Select-Object FullName | ForEach-Object {$_.FullName.Replace\\(\"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\frontend\\\\src\\\\\", \"\"\\)} | Sort-Object)"
+    ]
+  }
+}
