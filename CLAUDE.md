@@ -121,3 +121,167 @@ npx prisma generate      # Regenerate Prisma client after schema changes
 ```
 
 The Docker `start:prod` script runs `prisma migrate deploy` automatically before starting the server.
+
+---
+
+## Versioning Workflow
+
+Every new feature follows this branching strategy:
+
+```
+main (stable)
+ └── feature/my-feature       ← branch off updated main
+      └── merge into develop  ← validate integration
+           └── merge into main ← only after develop is clean and conflict-free
+```
+
+Step by step:
+
+```bash
+# 1. Always start from an updated main
+git checkout main
+git pull origin main
+
+# 2. Create the feature branch
+git checkout -b feature/my-feature
+
+# 3. Work, commit, push
+git push -u origin feature/my-feature
+
+# 4. Merge into develop to validate
+git checkout develop
+git pull origin develop
+git merge feature/my-feature
+git push origin develop
+
+# 5. Only if develop is clean, merge into main
+git checkout main
+git merge develop
+git push origin main
+```
+
+Rules:
+- Branch names: `feature/`, `fix/`, `refactor/`, `test/`, `chore/` prefixes.
+- Never commit directly to `main` or `develop`.
+- Resolve all merge conflicts in the feature branch before merging upstream.
+- Delete the feature branch after merging to main: `git branch -d feature/my-feature`.
+
+---
+
+## Testing Requirements
+
+**Every new feature must ship with tests.** This is non-negotiable for auth, payments, PDF generation, and any other business-critical path.
+
+### Where tests live
+
+```
+backend/tests/
+├── mocks/         # Gateway mock implementations (one per interface)
+└── unit/
+    ├── auth/      # Login, ForgotPassword, ResetPassword
+    ├── pdfConfiguration/  # CreatePdfOrder, ConfirmPdfPayment, DownloadPdf
+    └── user/      # User entity and CRUD use cases
+```
+
+### Running tests
+
+```bash
+cd backend
+npx jest --no-coverage                             # all tests
+npx jest --testPathPatterns="unit/auth"            # specific suite
+npx jest --testPathPatterns="Login"                # single file
+```
+
+Note: the flag is `--testPathPatterns` (plural) — Jest 30+ dropped the singular `--testPathPattern`.
+
+### How to write a new test
+
+1. Create a mock in `tests/mocks/` implementing the relevant gateway interface. Track calls with public flags (`saveCalled`, `calledWith`, etc.).
+2. Create the test file in the matching `tests/unit/<domain>/` directory.
+3. Follow the AAA pattern (Arrange → Act → Assert) used throughout the codebase.
+4. Cover: the happy path, each error/edge case the use case explicitly handles, and that gateway methods are called with the expected arguments.
+
+---
+
+## Common Hurdles
+
+### `.env` accidentally committed and pushed
+
+**Symptom:** Credentials appear in git history or GitHub.
+
+**Solution:**
+```bash
+# Remove from all history (run twice on Windows if it fails mid-way — use --force)
+git filter-branch --force --index-filter \
+  "git rm --cached --ignore-unmatch .env" \
+  --prune-empty --tag-name-filter cat -- --all
+
+# Clean local refs
+git for-each-ref --format="delete %(refname)" refs/original | git update-ref --stdin
+git reflog expire --expire=now --all
+git gc --prune=now --aggressive
+
+# Overwrite remote
+git push origin main --force
+```
+
+**Important:** The leaked credential must be rotated immediately — GitHub caches content even after force pushes, and forks are not affected by history rewrites.
+
+---
+
+### `git filter-branch` fails on Windows mid-rewrite
+
+**Symptom:** Error `could not write rewritten commit` or `Device or resource busy` — leaves a stale `.git-rewrite/` directory.
+
+**Solution:** Run the same command again with `--force`. The second run uses the already-written rewrite state and completes successfully. Delete the `.git-rewrite/` folder afterwards if it persists.
+
+---
+
+### Puppeteer fails to launch Chromium
+
+**Symptom:** `Error: Failed to launch the browser process` when generating PDFs.
+
+**Cause:** `PUPPETEER_EXECUTABLE_PATH` is not set or points to the wrong binary.
+
+**Solution:**
+- In Docker: set `PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium` (installed in the Dockerfile).
+- Locally: install Chromium and point the variable to its binary, or remove the variable to let Puppeteer use its bundled browser.
+
+---
+
+### Backend crashes on startup because MySQL is not ready
+
+**Symptom:** Prisma migration fails with a connection refused error immediately after `docker-compose up`.
+
+**Cause:** The `backend` container starts before MySQL finishes its initialization.
+
+**Solution:** The `wait-for-it.sh` script in `backend/` handles this — it is called in the `start:prod` script. Do not remove or bypass this script. If the issue persists, increase the timeout in `wait-for-it.sh`.
+
+---
+
+### CORS errors in production
+
+**Symptom:** Browser blocks API requests with `Access-Control-Allow-Origin` errors after deploy.
+
+**Cause:** `ALLOWED_ORIGINS` in the backend `.env` still contains `http://localhost` instead of the production domain.
+
+**Solution:** Set `ALLOWED_ORIGINS` to the exact frontend origin (e.g., `https://juntosnameta.com`). Multiple origins are supported as a comma-separated list — check `api.express.ts` for the parsing logic.
+
+---
+
+### Mock `findByEmail` / `findById` always returning a user
+
+**Symptom:** Tests for "user not found" scenarios pass unexpectedly or never reach the error branch.
+
+**Cause:** `UserGatewayMock` returns a user by default. To simulate a missing user, set the flags:
+
+```typescript
+userGateway.findByEmailReturnNull = true;  // findByEmail returns null
+userGateway.findByIdReturnNull = true;     // findById returns null
+```
+
+To return a specific user (e.g., with a known bcrypt hash for Login tests):
+
+```typescript
+userGateway.userToReturn = User.with({ id: '...', hashedPassword: hashSync('pass', 10), ... });
+```
