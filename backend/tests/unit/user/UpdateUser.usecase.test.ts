@@ -1,11 +1,8 @@
 import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import { UpdateUserUseCase, type UpdateUserInputDto } from '../../../src/usecases/user/UpdateUser.usecase';
 import { UserGatewayMock } from '../../../tests/mocks/UserGatewayMock';
-import { compareSync } from 'bcrypt';
-import { User } from '../../../src/domain/user/entity/user.entity';
 
 describe('UpdateUser UseCase', () => {
-    //Arrange
     let userGateway: UserGatewayMock;
     let useCase: UpdateUserUseCase;
     let validInput: UpdateUserInputDto;
@@ -14,44 +11,44 @@ describe('UpdateUser UseCase', () => {
         userGateway = new UserGatewayMock();
         useCase = UpdateUserUseCase.create(userGateway);
         validInput = {
-            user: User.with({
-                id: "1",
-                name: "teste",
-                email: "teste@gmail.com",
-                hashedPassword: "teste123",
-                createdAt: new Date().toISOString(),
-                updateAt: new Date().toISOString()
-        })};
+            user: {
+                id: 'user-123',
+                name: 'Updated Name',
+                email: 'updated@gmail.com'
+            }
+        };
     });
 
     describe('UpdateUser.execute()', () => {
-        it('should update a user with successfully', async () => {
-            //Act
+        it('should update a user successfully', async () => {
             const response = await useCase.execute(validInput);
 
-            //Assert  
             expect(userGateway.updateCalled).toBe(true);
-            expect(userGateway.users).toHaveLength(1);
-            expect(response.user).not.toBeNull();
-            expect(response.user?.getId()).toBe(validInput.user.getId());
-            expect(response.user?.getName()).toBe(validInput.user.getName());
-            expect(response.user?.getEmail()).toBe(validInput.user.getEmail());
-            expect(response.user?.getcreatedAt()).toBe(validInput.user.getcreatedAt());
-            expect(response.user?.getUpdateAt()).toBe(validInput.user.getUpdateAt());
-            expect(compareSync(validInput.user.getHashedPassword(), response.user!.getHashedPassword())).toBe(true);
+            expect(response.success).toBe(true);
         });
 
-        it('should return null when update fails', async () => {
-            //Arrange
-            jest.spyOn(userGateway, 'update').mockResolvedValueOnce(null);
-
-            //Act
+        it('should return the updated user in response.data', async () => {
             const response = await useCase.execute(validInput);
 
-            //Assert
-            expect(userGateway.updateCalled).toBe(false);
-            expect(userGateway.users).toHaveLength(0);
-            expect(response.user).toBeNull();
+            expect(response.data).not.toBeNull();
+            expect(response.data?.getName()).toBe(validInput.user.name);
+            expect(response.data?.getEmail()).toBe(validInput.user.email);
+        });
+
+        it('should throw when the user is not found', async () => {
+            userGateway.findByIdReturnNull = true;
+
+            await expect(useCase.execute(validInput)).rejects.toThrow(
+                `Usuário com id '${validInput.user.id}' não encontrado.`
+            );
+        });
+
+        it('should return null in response.data when update returns null', async () => {
+            jest.spyOn(userGateway, 'update').mockResolvedValueOnce(null);
+
+            const response = await useCase.execute(validInput);
+
+            expect(response.data).toBeNull();
         });
     });
 });
