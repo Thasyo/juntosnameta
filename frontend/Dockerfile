@@ -11,6 +11,9 @@ COPY components.json ./
 COPY index.html ./
 COPY src ./src
 
+ARG VITE_API_URL=http://localhost:3000
+ENV VITE_API_URL=$VITE_API_URL
+
 RUN npm run build
 
 FROM nginx:alpine

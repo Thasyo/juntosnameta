@@ -124,6 +124,62 @@ The Docker `start:prod` script runs `prisma migrate deploy` automatically before
 
 ---
 
+## VPS Deploy (Hostinger)
+
+### Recommended plan
+- **VPS**: KVM2 (2 vCPU, 8 GB RAM) — Puppeteer/Chromium require memory headroom.
+- **OS**: Ubuntu 22.04 LTS.
+- **Domain**: register at Hostinger alongside the VPS (e.g. `juntosnameta.com.br`).
+
+### Architecture
+```
+https://juntosnameta.com/          → frontend container (:8080)
+https://juntosnameta.com/api/*     → backend container (:3000), Nginx strips /api
+https://juntosnameta.com/webhooks/ → backend container (:3000), used by Stripe
+MySQL                              → internal Docker network only (no external port)
+```
+
+The host Nginx terminates TLS and proxies. Docker containers bind only to `127.0.0.1`.
+
+### Files
+| File | Purpose |
+|---|---|
+| `docker-compose.yml` | Base — used for local development |
+| `docker-compose.prod.yml` | Production overrides (ports, restarts, `VITE_API_URL=/api`) |
+| `deploy/nginx.conf` | Host Nginx template — copy to `/etc/nginx/sites-available/` on the VPS |
+| `deploy/setup-vps.sh` | One-shot Ubuntu 22.04 setup (Docker, Nginx, Certbot, UFW) |
+
+### First-time VPS setup
+```bash
+# 1. On the VPS (as root)
+git clone https://github.com/Thasyo/juntosnameta.git /root/juntosnameta
+bash /root/juntosnameta/deploy/setup-vps.sh juntosnameta.com.br
+
+# 2. Point DNS A record for juntosnameta.com.br → VPS IP, then:
+certbot --nginx -d juntosnameta.com.br -d www.juntosnameta.com.br
+
+# 3. Create environment files on the VPS (never commit these)
+#    /root/juntosnameta/.env          → DB_NAME, DB_USER, DB_PASSWORD
+#    /root/juntosnameta/backend/.env  → all backend vars (see Environment Variables section)
+
+# 4. First deploy
+cd /root/juntosnameta
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+### Subsequent deploys
+```bash
+cd /root/juntosnameta
+git pull origin main
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+### VITE_API_URL
+- **Local dev**: `http://localhost:3000` (set in `frontend/.env`, not committed)
+- **Production**: `/api` (injected as Docker build arg in `docker-compose.prod.yml` — no domain hardcoded in the image)
+
+---
+
 ## Versioning Workflow
 
 Every new feature follows this branching strategy:
