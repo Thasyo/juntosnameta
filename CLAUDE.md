@@ -96,6 +96,22 @@ Copy `backend/.env.example` (or create `backend/.env`) with:
 
 Root `.env` holds Docker Compose DB credentials (`MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, etc.).
 
+## Before Every Commit
+
+Run this check before staging or committing anything:
+
+```bash
+git diff --cached --name-only    # review staged files
+git status                       # check for unintentionally tracked files
+```
+
+Files that must **never** be committed:
+- `.env`, `.env.*`, `*.env` — any environment file with real credentials
+- `backend/prisma/*.db` — local SQLite databases
+- Any file containing passwords, API keys, or tokens
+
+The `.gitignore` covers these patterns, but `git add -f` can bypass it. If a secret is accidentally committed, treat it as compromised and rotate the credential immediately — git history rewrites do not guarantee removal from GitHub caches or forks.
+
 ## Database
 
 Schema defined in `backend/prisma/schema.prisma`. To apply changes:
