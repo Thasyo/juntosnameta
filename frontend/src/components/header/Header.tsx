@@ -1,4 +1,4 @@
-import { User, Menu, LayoutDashboard, Settings, /*CoinsIcon,*/ LogOut } from "lucide-react";
+import { User, Menu, LayoutDashboard, LogOut, BookOpen, ShoppingBag, Zap, Settings, ShieldCheck } from "lucide-react";
 import logo1 from "../../assets/logo1.png";
 import logo2 from "../../assets/logo2.png";
 import { Button } from "../ui/button";
@@ -23,26 +23,29 @@ import { useAuth } from "../../hooks/auth/useAuth";
 import { ProfileModal } from "../user/ProfileModal";
 import { useState } from "react";
 
-export const Header = () => 
+export const Header = () =>
 {
   const { signOut, data } = useAuth();
   const [open, setOpen] = useState(false);
+  const isAdmin = data?.user?.role === "ADMIN";
 
   const navLinks = [
     { label: "Minhas Metas", href: "/", icon: LayoutDashboard },
-    //{ label: "Minha Assinatura", href: "#", icon: CoinsIcon },
+    { label: "Blog", href: "/blog", icon: BookOpen },
+    { label: "Loja", href: "/store", icon: ShoppingBag },
+    { label: "Planos", href: "/pricing", icon: Zap },
   ];
 
   return (
     <header className="sticky top-0 z-50 w-full shadow-green-200 shadow-sm bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="w-full flex h-16 items-center justify-between px-6 sm:px-8">
-        
+
         <div className="flex items-center gap-8">
           <Link to={'/'} className="flex items-center h-16 w-48 overflow-hidden">
-            <img 
+            <img
                 src={logo1}
-                alt="Juntos na Meta" 
-                className="h-25 w-auto object-contain transition-transform scale-115" 
+                alt="Juntos na Meta"
+                className="h-25 w-auto object-contain transition-transform scale-115"
             />
           </Link>
         </div>
@@ -67,14 +70,30 @@ export const Header = () =>
                 <div className="flex flex-col space-y-1">
                   <p className="text-sm font-medium leading-none">{data?.user?.name}</p>
                   <p className="text-xs leading-none text-muted-foreground">{data?.user?.email}</p>
+                  {isAdmin && (
+                    <span className="text-xs text-purple-600 font-semibold">Administrador</span>
+                  )}
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <ProfileModal>
-                <button className="w-full text-left px-2 py-1">
-                  Perfil
-                </button>
+                <button className="w-full text-left px-2 py-1 text-sm">Perfil</button>
               </ProfileModal>
+              <DropdownMenuItem asChild>
+                <Link to="/account/subscription" className="flex items-center gap-2 text-sm">
+                  <Zap className="h-4 w-4" /> Minha Assinatura
+                </Link>
+              </DropdownMenuItem>
+              {isAdmin && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin" className="flex items-center gap-2 text-sm text-purple-600">
+                      <ShieldCheck className="h-4 w-4" /> Painel Admin
+                    </Link>
+                  </DropdownMenuItem>
+                </>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-destructive hover:cursor-pointer" onClick={signOut}>Sair</DropdownMenuItem>
             </DropdownMenuContent>
@@ -89,20 +108,20 @@ export const Header = () =>
             <SheetContent side="left" className="w-75 sm:w-100 [&>button]:hidden">
               <SheetHeader className="border-b pb-4">
                 <SheetTitle className="flex items-center justify-start">
-                        <img 
-                            src={logo2} 
-                            alt="Juntos na Meta" 
-                            className="h-12 w-auto object-contain scale-150 transition-transform" 
-                        />
-                        <span className="text-xl font-bold text-emerald-600 tracking-tight">
-                            Juntos na Meta
-                        </span>
+                    <img
+                        src={logo2}
+                        alt="Juntos na Meta"
+                        className="h-12 w-auto object-contain scale-150 transition-transform"
+                    />
+                    <span className="text-xl font-bold text-emerald-600 tracking-tight">
+                        Juntos na Meta
+                    </span>
                 </SheetTitle>
                 <SheetDescription className="sr-only">
-                    Menu de navegação lateral para acessar dashboard, metas e configurações.
+                    Menu de navegação lateral.
                 </SheetDescription>
               </SheetHeader>
-              
+
               <div className="flex flex-col gap-6 py-6 px-2">
                 <div className="space-y-1">
                   <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest px-3 mb-3 opacity-70">Navegação</p>
@@ -120,6 +139,14 @@ export const Header = () =>
                       <Settings className="h-5 w-5" /> Perfil
                     </a>
                   </ProfileModal>
+                  <Link to="/account/subscription" onClick={() => setOpen(false)} className="flex items-center gap-3 px-3 py-2 text-md font-medium rounded-md hover:bg-slate-100">
+                    <Zap className="h-5 w-5" /> Minha Assinatura
+                  </Link>
+                  {isAdmin && (
+                    <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-3 px-3 py-2 text-md font-medium rounded-md hover:bg-slate-100 text-purple-600">
+                      <ShieldCheck className="h-5 w-5" /> Painel Admin
+                    </Link>
+                  )}
                   <button onClick={signOut} className="w-full flex items-center gap-3 px-3 py-2 text-md font-medium rounded-md text-destructive hover:bg-destructive/10 transition-all">
                     <LogOut className="h-5 w-5" /> Sair
                   </button>
