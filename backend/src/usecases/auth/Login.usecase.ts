@@ -13,14 +13,14 @@ export type LoginOutputDto = {
     user?: {
         id: string,
         name: string,
-        email: string
+        email: string,
+        role: string
     },
     token?: string
 }
 
 export class LoginUseCase implements UseCase<LoginInputDto, LoginOutputDto>
 {
-
     private constructor(private readonly userGateway: UserGateway, private readonly tokenGateway: TokenGateway)
     {}
 
@@ -29,14 +29,14 @@ export class LoginUseCase implements UseCase<LoginInputDto, LoginOutputDto>
         return new LoginUseCase(userGateway, tokenGateway);
     }
 
-    public async execute(input: LoginInputDto): Promise<LoginOutputDto> 
+    public async execute(input: LoginInputDto): Promise<LoginOutputDto>
     {
         try
         {
             const user = await this.userGateway.findByEmail(input.email);
 
             if(!user)
-            {   
+            {
                 throw new Error(`Invalid email or password!`);
             }
 
@@ -50,6 +50,7 @@ export class LoginUseCase implements UseCase<LoginInputDto, LoginOutputDto>
             const token = this.tokenGateway.generate({
                 sub: user.getId(),
                 email: user.getEmail(),
+                role: user.getRole(),
             });
 
             return {
@@ -59,6 +60,7 @@ export class LoginUseCase implements UseCase<LoginInputDto, LoginOutputDto>
                     id: user.getId(),
                     name: user.getName(),
                     email: user.getEmail(),
+                    role: user.getRole(),
                 },
                 token: token
             }
@@ -67,5 +69,4 @@ export class LoginUseCase implements UseCase<LoginInputDto, LoginOutputDto>
             throw new Error(`O Login falhou: ${(error as Error).message}`);
         }
     }
-
 }

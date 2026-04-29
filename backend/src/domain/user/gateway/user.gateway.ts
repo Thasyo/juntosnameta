@@ -6,4 +6,5 @@ export interface UserGateway {
     delete(id: string): Promise<boolean>;
     findById(id: string): Promise<User | null>;
     findByEmail(email: string): Promise<User | null>;
+    findAll(): Promise<User[]>;
 }
