@@ -1,10 +1,13 @@
 import bcrypt from 'bcrypt';
 
+export type UserRole = "USER" | "ADMIN";
+
 export type UserProps = {
     id: string,
     name: string,
     email: string,
     hashedPassword: string,
+    role: UserRole,
     createdAt: string,
     updateAt: string
 }
@@ -12,7 +15,8 @@ export type UserProps = {
 export type CreateUserProps = {
     name: string,
     email: string,
-    hashedPassword: string
+    hashedPassword: string,
+    role?: UserRole
 }
 
 export class User {
@@ -26,6 +30,7 @@ export class User {
             name: props.name,
             email: props.email,
             hashedPassword: props.hashedPassword,
+            role: props.role ?? "USER",
             createdAt: new Date().toISOString(),
             updateAt: new Date().toISOString()
         });
@@ -55,6 +60,16 @@ export class User {
         return this.props.hashedPassword;
     }
 
+    public getRole(): UserRole
+    {
+        return this.props.role;
+    }
+
+    public isAdmin(): boolean
+    {
+        return this.props.role === "ADMIN";
+    }
+
     public getcreatedAt()
     {
         return this.props.createdAt;
@@ -65,7 +80,7 @@ export class User {
         return this.props.updateAt;
     }
 
-    public update(data: { name?: string; email?: string, password?: string }): void
+    public update(data: { name?: string; email?: string; password?: string }): void
     {
         if (data.name) this.props.name = data.name;
         if (data.email) this.props.email = data.email;

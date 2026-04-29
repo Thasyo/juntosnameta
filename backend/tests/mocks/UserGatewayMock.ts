@@ -42,35 +42,38 @@ export class UserGatewayMock implements UserGateway
         return true;
     }
 
+    public findByIdReturnNull = false;
+    public findByEmailReturnNull = false;
+    public userToReturn: User | null = null;
+
     async findById(id: string): Promise<User | null> {
-        
-        const user = User.with({
-            id: id,
+        this.findByIdCalled = id;
+
+        if (this.findByIdReturnNull) return null;
+
+        return this.userToReturn ?? User.with({
+            id,
             name: "teste",
             email: "teste@teste.com",
             hashedPassword: "teste",
             createdAt: "teste",
             updateAt: "teste"
         });
-
-        this.findByIdCalled = id;
-
-        return this.findByIdCalled === "" ? null : user;
     }
 
     async findByEmail(email: string): Promise<User | null> {
-        const user = User.with({
+        this.findByEmailCalled = email;
+
+        if (this.findByEmailReturnNull) return null;
+
+        return this.userToReturn ?? User.with({
             id: 'testando_id',
             name: "teste",
-            email: email,
+            email,
             hashedPassword: "teste",
             createdAt: "teste",
             updateAt: "teste"
         });
-
-        this.findByEmailCalled = email;
-
-        return this.findByEmailCalled === "" ? null : user;
     }
 
     reset(): void {

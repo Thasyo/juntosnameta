@@ -1,3 +1,5 @@
+import type { ChallengeType } from "../../utils/challengeBlocks";
+
 export interface Goal {
     id: string,
     title: string,
@@ -5,6 +7,8 @@ export interface Goal {
     targetAmount: number,
     savedAmount: number,
     deadline: string,
-    createdAt: string
-    progress: number
+    createdAt: string,
+    progress: number,
+    challengeType: ChallengeType,
+    maxBlockValue?: number
 }

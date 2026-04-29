@@ -12,27 +12,31 @@ model User {
   name      String?
   email     String   @unique
   password  String
+  role      String   @default("USER")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  goals  Goal[]
-  orders Order[]
+  goals         Goal[]
+  orders        Order[]
   passwordResets PasswordResetToken[]
+  subscription  Subscription?
 }
 
 model Goal {
-  id           String   @id @default(uuid())
-  title        String
-  description  String
-  targetAmount Decimal  @db.Decimal(10, 2)
-  deadline     DateTime
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  id             String   @id @default(uuid())
+  title          String
+  description    String
+  targetAmount   Decimal  @db.Decimal(10, 2)
+  deadline       DateTime
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  challengeType  String   @default("CLASSICO")
+  maxBlockValue  Decimal? @db.Decimal(10, 2)
 
   progress     GoalProgress?
-  pdfConfig PdfConfiguration?
+  pdfConfig    PdfConfiguration?
   transactions GoalTransaction[]
-  orders        Order[]
+  orders       Order[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -73,31 +77,31 @@ model PdfConfiguration {
   id                 String            @id @default(uuid())
   goalId             String            @unique
   goal               Goal              @relation(fields: [goalId], references: [id], onDelete: Cascade)
-  
+
   themeColor         String            @default("emerald")
   useDarkTheme       Boolean           @default(false)
-  backgroundTexture  String            @default("NONE") 
-  
-  layoutType         String        @default("GRID")
-  boxStyle           String          @default("SQUARE")
-  
+  backgroundTexture  String            @default("NONE")
+
+  layoutType         String            @default("GRID")
+  boxStyle           String            @default("SQUARE")
+
   customTitle        String?
   motivationalPhrase String?
   showCountdown      Boolean           @default(true)
   showSignature      Boolean           @default(false)
   userPhotoUrl       String?
-  
+
   isGamified         Boolean           @default(false)
   iconStyle          String            @default("check")
   showMilestones     Boolean           @default(false)
   showHabitTracker   Boolean           @default(false)
-  
+
   showQRCode         Boolean           @default(false)
   removeWatermark    Boolean           @default(false)
-  
-  pageSize           String            @default("A4") // A4, A5
-  orientation        String            @default("vertical") // vertical, horizontal
-  marginStyle        String            @default("compact") // compact, spacious
+
+  pageSize           String            @default("A4")
+  orientation        String            @default("vertical")
+  marginStyle        String            @default("compact")
 
   valueDisplay       String            @default("FULL")
   includeProgress    Boolean           @default(true)
@@ -106,26 +110,25 @@ model PdfConfiguration {
 
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
-
 }
 
 model Order {
-  id              String        @id @default(uuid())
+  id              String      @id @default(uuid())
   userId          String
-  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   goalId          String
   goal            Goal        @relation(fields: [goalId], references: [id], onDelete: Cascade)
-  
-  stripeSessionId String?       @unique
-  status          String        @default("PENDING")
-  totalAmount     Decimal       @db.Decimal(10, 2)
-  currency        String        @default("BRL")
+
+  stripeSessionId String?     @unique
+  status          String      @default("PENDING")
+  totalAmount     Decimal     @db.Decimal(10, 2)
+  currency        String      @default("BRL")
   paymentMethod   String?
-  
+
   items           OrderItem[]
-  
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 }
 
 model OrderItem {
@@ -134,4 +137,67 @@ model OrderItem {
   order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   description String
   price       Decimal @db.Decimal(10, 2)
+}
+
+model Subscription {
+  id                   String    @id @default(uuid())
+  userId               String    @unique
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planType             String
+  status               String    @default("ACTIVE")
+  stripeSubscriptionId String?   @unique
+  stripeCustomerId     String?
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelledAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model BlogCategory {
+  id        String     @id @default(uuid())
+  name      String
+  slug      String     @unique
+  posts     BlogPost[]
+  createdAt DateTime   @default(now())
+}
+
+model BlogPost {
+  id            String        @id @default(uuid())
+  title         String
+  slug          String        @unique
+  content       String        @db.LongText
+  excerpt       String?       @db.Text
+  coverImageUrl String?       @db.Text
+  authorId      String
+  categoryId    String?
+  category      BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  status        String        @default("DRAFT")
+  publishedAt   DateTime?
+  readingTime   Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model AffiliateCategory {
+  id        String             @id @default(uuid())
+  name      String
+  slug      String             @unique
+  products  AffiliateProduct[]
+  createdAt DateTime           @default(now())
+}
+
+model AffiliateProduct {
+  id           String             @id @default(uuid())
+  name         String
+  slug         String             @unique
+  description  String             @db.Text
+  imageUrl     String?      @db.Text
+  affiliateUrl String       @db.Text
+  displayPrice Decimal?           @db.Decimal(10, 2)
+  categoryId   String?
+  category     AffiliateCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  isActive     Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
 }

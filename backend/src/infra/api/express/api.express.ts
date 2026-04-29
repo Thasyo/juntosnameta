@@ -1,20 +1,26 @@
 import type { Api } from "../api";
-import express, { type Express } from 'express';
+import express, { type Express, type RequestHandler } from 'express';
 import cors, { type CorsOptions } from 'cors';
 import morgan, { type Options as MorganOptions } from 'morgan';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import type { Route } from "../express/routes/route";
 import { authMiddleware } from "./middlewares/auth.middleware";
+import { adminMiddleware } from "./middlewares/admin.middleware";
 
 export class ApiExpress implements Api {
 
     private app: Express;
     private viewRoutes: Route[];
+    private premiumMiddleware: RequestHandler | null;
 
-    private constructor(routes: Route[], env: "development" | "production" = "development")
-    {
+    private constructor(
+        routes: Route[],
+        env: "development" | "production" = "development",
+        premiumMiddleware?: RequestHandler
+    ) {
         this.viewRoutes = routes;
+        this.premiumMiddleware = premiumMiddleware ?? null;
         this.app = express();
         this.app.use(cookieParser());
         this.app.use(helmet({
@@ -28,10 +34,10 @@ export class ApiExpress implements Api {
             contentSecurityPolicy: env === "production"
                 ? {
                     directives: {
-                    defaultSrc: ["'self'"],
-                    scriptSrc: ["'self'"],
-                    styleSrc: ["'self'"],
-                    imgSrc: ["'self'", "data:"],
+                        defaultSrc: ["'self'"],
+                        scriptSrc: ["'self'"],
+                        styleSrc: ["'self'"],
+                        imgSrc: ["'self'", "data:"],
                     },
                 }
                 : false,
@@ -50,55 +56,73 @@ export class ApiExpress implements Api {
                 )
             );
         }
-        this.app.use((req, res, next) =>
-        {
+        this.app.use((req, res, next) => {
             if (req.originalUrl === "/webhooks/stripe") {
                 return next();
             }
-            express.json({ limit: "10kb" })(req, res, next);
+            express.json({ limit: "50kb" })(req, res, next);
         });
         this.addRoutes(routes);
     }
 
     private buildCorsOptions(env: "development" | "production"): CorsOptions {
         const allowedOrigins =
-        env === "production"
-            ? (process.env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean)
-            : [
-                "http://localhost",
-                "http://127.0.0.1",
-            ];
+            env === "production"
+                ? (process.env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean)
+                : ["http://localhost", "http://127.0.0.1"];
         return {
-        origin: (origin, callback) => {
-            if (!origin && env === "development") return callback(null, true);
-            if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-            } else {
-            callback(new Error(`Origin ${origin} not allowed by CORS`));
-            }
-        },
-        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
-        exposedHeaders: ["X-Total-Count"],
-        credentials: true,
-        maxAge: 86400,
+            origin: (origin, callback) => {
+                if (!origin && env === "development") return callback(null, true);
+                if (!origin || allowedOrigins.includes(origin)) {
+                    callback(null, true);
+                } else {
+                    callback(new Error(`Origin ${origin} not allowed by CORS`));
+                }
+            },
+            methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+            exposedHeaders: ["X-Total-Count"],
+            credentials: true,
+            maxAge: 86400,
         };
     }
 
     private buildMorganOptions(): MorganOptions<express.Request, express.Response> {
         return {
-        skip: (_req, res) => res.statusCode < 400,
-        stream: {
-            write: (message: string) => {
-            process.stdout.write(message);
-            },
-        },
+            skip: (_req, res) => res.statusCode < 400,
+            stream: { write: (message: string) => process.stdout.write(message) },
         };
     }
 
-    public static create(routes: Route[], env: "development" | "production" = "development")
+    public static create(
+        routes: Route[],
+        env: "development" | "production" = "development",
+        premiumMiddleware?: RequestHandler
+    ) {
+        return new ApiExpress(routes, env, premiumMiddleware);
+    }
+
+    private isPremiumRoute(path: string): boolean
     {
-        return new ApiExpress(routes, env);
+        return path.startsWith("/blog");
+    }
+
+    private isAdminRoute(path: string): boolean
+    {
+        return path.startsWith("/admin");
+    }
+
+    private isProtectedRoute(path: string): boolean
+    {
+        return (
+            path === "/auth/me" ||
+            path.startsWith("/goals") ||
+            path.startsWith("/users/:id") ||
+            path.startsWith("/pdf/checkout") ||
+            path.startsWith("/pdf/download") ||
+            path.startsWith("/pdf/preview") ||
+            path.startsWith("/subscriptions")
+        );
     }
 
     private addRoutes(routes: Route[]): void
@@ -107,22 +131,18 @@ export class ApiExpress implements Api {
             const path = route.getPath();
             const method = route.getHttpMethod();
             const handler = route.getHandler();
-            
-            if (path === "/webhooks/stripe")
-            {
+
+            if (path === "/webhooks/stripe") {
                 this.app[method](
-                    path, 
-                    express.raw({ type: 'application/json' }), 
+                    path,
+                    express.raw({ type: 'application/json' }),
                     handler
                 );
-            } else if (
-                path === "/auth/me" || 
-                path.startsWith("/goals") || 
-                path.startsWith("/users/:id") ||
-                path.startsWith("/pdf/checkout") || 
-                path.startsWith("/pdf/download") ||
-                path.startsWith("/pdf/preview")
-            ) {
+            } else if (this.isAdminRoute(path)) {
+                this.app[method](path, adminMiddleware, handler);
+            } else if (this.isPremiumRoute(path) && this.premiumMiddleware) {
+                this.app[method](path, this.premiumMiddleware as any, handler);
+            } else if (this.isProtectedRoute(path)) {
                 this.app[method](path, authMiddleware, handler);
             } else {
                 this.app[method](path, handler);
@@ -133,10 +153,10 @@ export class ApiExpress implements Api {
     private listRoutes()
     {
         console.table(
-        this.viewRoutes.map((r) => ({
-            method: r.getHttpMethod().toUpperCase(),
-            path: r.getPath(),
-        }))
+            this.viewRoutes.map((r) => ({
+                method: r.getHttpMethod().toUpperCase(),
+                path: r.getPath(),
+            }))
         );
     }
 
@@ -147,5 +167,4 @@ export class ApiExpress implements Api {
             this.listRoutes();
         });
     }
-
 }
