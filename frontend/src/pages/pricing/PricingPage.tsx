@@ -1,4 +1,4 @@
-import { Check, Zap, LoaderCircle } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { PLANS } from "../../types/subscription";
 import { useCreateSubscription } from "../../hooks/subscription/useCreateSubscription";
 import { useSubscription } from "../../hooks/subscription/useSubscription";
@@ -17,17 +17,12 @@ export const PricingPage = () => {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <div className="bg-emerald-700 text-white py-16 px-6">
-                <div className="max-w-3xl mx-auto text-center">
-                    <Zap className="h-10 w-10 text-emerald-200 mx-auto mb-4" />
-                    <h1 className="text-4xl font-bold mb-3">Escolha seu Plano</h1>
-                    <p className="text-emerald-100 text-lg">
-                        Invista na sua educação financeira. Cancele quando quiser.
-                    </p>
-                </div>
+            <div className="max-w-5xl mx-auto px-6 pt-10 pb-6 border-b border-slate-200">
+                <h1 className="text-2xl font-bold text-slate-800">Escolha seu Plano</h1>
+                <p className="text-slate-500 text-sm mt-1">Invista na sua educação financeira. Cancele quando quiser.</p>
             </div>
 
-            <div className="max-w-5xl mx-auto px-6 py-14">
+            <div className="max-w-5xl mx-auto px-6 py-10">
                 {isActive && (
                     <div className="mb-8 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
                         <p className="text-emerald-700 font-medium">

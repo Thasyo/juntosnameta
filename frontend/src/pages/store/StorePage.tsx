@@ -20,19 +20,12 @@ export const StorePage = () => {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <div className="bg-emerald-700 text-white py-16 px-6">
-                <div className="max-w-4xl mx-auto text-center">
-                    <div className="flex justify-center mb-4">
-                        <ShoppingBag className="h-10 w-10 text-emerald-200" />
-                    </div>
-                    <h1 className="text-4xl font-bold mb-3">Loja de Produtos</h1>
-                    <p className="text-emerald-100 text-lg">
-                        Ferramentas e recursos curados para acelerar sua jornada financeira.
-                    </p>
-                </div>
+            <div className="max-w-6xl mx-auto px-6 pt-10 pb-6 border-b border-slate-200">
+                <h1 className="text-2xl font-bold text-slate-800">Loja de Produtos</h1>
+                <p className="text-slate-500 text-sm mt-1">Ferramentas e recursos curados para acelerar sua jornada financeira.</p>
             </div>
 
-            <div className="max-w-6xl mx-auto px-6 py-10">
+            <div className="max-w-6xl mx-auto px-6 py-8">
                 <div className="flex flex-wrap gap-2 mb-8">
                     <Button
                         variant={!selectedCategory ? "default" : "outline"}

@@ -36,8 +36,6 @@ function App() {
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />}/>
           <Route path="/reset-password" element={<ResetPasswordPage />}/>
-          <Route path="/store" element={<StorePage />} />
-          <Route path="/pricing" element={<PricingPage />} />
 
           {/* Premium-only routes */}
           <Route element={<PremiumRoute />}>
@@ -49,6 +47,8 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/goals/:id" element={<GoalDetails />} />
+            <Route path="/store" element={<StorePage />} />
+            <Route path="/pricing" element={<PricingPage />} />
             <Route path="/payment/success" element={<ConfirmPaymentPage />} />
             <Route path="/subscription/success" element={<SubscriptionSuccessPage />} />
             <Route path="/account/subscription" element={<SubscriptionPage />} />
