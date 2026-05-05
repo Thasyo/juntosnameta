@@ -14,13 +14,11 @@ RUN apt-get update && apt-get install -y \
   libgbm1 \
   && rm -rf /var/lib/apt/lists/*
 
-COPY wait-for-it.sh .
-RUN chmod +x wait-for-it.sh
-
 COPY package*.json ./
 RUN npm install --legacy-peer-deps
 
 COPY . .
+RUN chmod +x wait-for-it.sh
 
 RUN npx prisma generate
 RUN npm run build
