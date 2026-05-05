@@ -1,6 +1,6 @@
 services:
   backend:
-    ports:
+    ports: !reset
       - "127.0.0.1:3001:3000"
     environment:
       NODE_ENV: production
@@ -14,7 +14,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: /api
-    ports:
+    ports: !reset
       - "127.0.0.1:8081:80"
     restart: unless-stopped
 
