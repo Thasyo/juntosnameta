@@ -1,7 +1,7 @@
 #!/bin/bash
 # Setup inicial para VPS Ubuntu 22.04 (Hostinger KVM2 recomendado)
 # Execute como root: bash setup-vps.sh SEU_DOMINIO
-# Exemplo: bash setup-vps.sh juntosnameta.com.br
+# Exemplo: bash setup-vps.sh juntosnameta.com
 
 set -e
 
