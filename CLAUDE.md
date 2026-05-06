@@ -126,52 +126,41 @@ The Docker `start:prod` script runs `prisma migrate deploy` automatically before
 
 ## VPS Deploy (Hostinger)
 
-### Recommended plan
+### Infrastructure
 - **VPS**: KVM2 (2 vCPU, 8 GB RAM) — Puppeteer/Chromium require memory headroom.
 - **OS**: Ubuntu 22.04 LTS.
-- **Domain**: register at Hostinger alongside the VPS (e.g. `juntosnameta.com.br`).
+- **Domain**: `juntosnameta.com`
+- **Note**: The VPS also hosts `realnaveia.com.br`. Host Nginx acts as the central reverse proxy for both projects.
 
 ### Architecture
 ```
-https://juntosnameta.com/          → frontend container (:8080)
-https://juntosnameta.com/api/*     → backend container (:3000), Nginx strips /api
-https://juntosnameta.com/webhooks/ → backend container (:3000), used by Stripe
+https://juntosnameta.com/          → frontend container (127.0.0.1:8081)
+https://juntosnameta.com/api/*     → backend container (127.0.0.1:3001), Nginx strips /api
+https://juntosnameta.com/webhooks/ → backend container (127.0.0.1:3001), used by Stripe
+https://realnaveia.com.br/         → realnaveia nginx container (127.0.0.1:7080)
 MySQL                              → internal Docker network only (no external port)
 ```
 
-The host Nginx terminates TLS and proxies. Docker containers bind only to `127.0.0.1`.
+Host Nginx (installed on Ubuntu) terminates TLS for both domains and proxies to internal ports. Docker containers bind only to `127.0.0.1`.
 
 ### Files
 | File | Purpose |
 |---|---|
 | `docker-compose.yml` | Base — used for local development |
-| `docker-compose.prod.yml` | Production overrides (ports, restarts, `VITE_API_URL=/api`) |
-| `deploy/nginx.conf` | Host Nginx template — copy to `/etc/nginx/sites-available/` on the VPS |
-| `deploy/setup-vps.sh` | One-shot Ubuntu 22.04 setup (Docker, Nginx, Certbot, UFW) |
-
-### First-time VPS setup
-```bash
-# 1. On the VPS (as root)
-git clone https://github.com/Thasyo/juntosnameta.git /root/juntosnameta
-bash /root/juntosnameta/deploy/setup-vps.sh juntosnameta.com.br
-
-# 2. Point DNS A record for juntosnameta.com.br → VPS IP, then:
-certbot --nginx -d juntosnameta.com.br -d www.juntosnameta.com.br
-
-# 3. Create environment files on the VPS (never commit these)
-#    /root/juntosnameta/.env          → DB_NAME, DB_USER, DB_PASSWORD
-#    /root/juntosnameta/backend/.env  → all backend vars (see Environment Variables section)
-
-# 4. First deploy
-cd /root/juntosnameta
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-```
+| `docker-compose.prod.yml` | Production overrides (ports with `!override`, restarts, `VITE_API_URL=/api`) |
+| `deploy/nginx.conf` | Host Nginx template — already deployed to `/etc/nginx/sites-available/juntosnameta` |
 
 ### Subsequent deploys
 ```bash
 cd /root/juntosnameta
 git pull origin main
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+### Updating backend environment variables
+`docker compose restart` does **not** reload `env_file`. To apply `.env` changes:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate backend
 ```
 
 ### VITE_API_URL
@@ -341,3 +330,26 @@ To return a specific user (e.g., with a known bcrypt hash for Login tests):
 ```typescript
 userGateway.userToReturn = User.with({ id: '...', hashedPassword: hashSync('pass', 10), ... });
 ```
+
+---
+
+### `docker compose restart` doesn't apply new `.env` values
+
+**Symptom:** Backend still uses old environment variable values after editing `backend/.env` on the VPS.
+
+**Cause:** `restart` re-runs the existing container without re-reading `env_file`. Only container recreation picks up new values.
+
+**Solution:**
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --force-recreate backend
+```
+
+---
+
+### `wait-for-it.sh: Permission denied` on backend startup
+
+**Symptom:** Backend container crashes with exit code 126 and `Permission denied` on `wait-for-it.sh`.
+
+**Cause:** `COPY . .` in the Dockerfile overwrites the `chmod +x` applied earlier. Git on Windows does not preserve the executable bit, so the file lands non-executable in the build context.
+
+**Solution:** The `chmod +x wait-for-it.sh` line in the Dockerfile must come **after** `COPY . .`, not before it.
