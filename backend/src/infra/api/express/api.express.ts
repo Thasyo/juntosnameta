@@ -62,6 +62,7 @@ export class ApiExpress implements Api {
             }
             express.json({ limit: "50kb" })(req, res, next);
         });
+        this.app.get("/health", (_, res) => res.status(200).json({ status: "ok" }));
         this.addRoutes(routes);
     }
 
