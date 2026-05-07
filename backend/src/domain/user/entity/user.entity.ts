@@ -25,14 +25,15 @@ export class User {
 
     public static create(props: CreateUserProps): User
     {
+        const now = new Date().toISOString();
         return new User({
             id: crypto.randomUUID().toString(),
             name: props.name,
             email: props.email,
             hashedPassword: props.hashedPassword,
             role: props.role ?? "USER",
-            createdAt: new Date().toISOString(),
-            updateAt: new Date().toISOString()
+            createdAt: now,
+            updateAt: now
         });
     }
 

@@ -30,7 +30,7 @@ export const Header = () =>
   const isAdmin = data?.user?.role === "ADMIN";
 
   const navLinks = [
-    { label: "Minhas Metas", href: "/", icon: LayoutDashboard },
+    { label: "Minhas Metas", href: "/dashboard", icon: LayoutDashboard },
     { label: "Blog", href: "/blog", icon: BookOpen },
     { label: "Loja", href: "/store", icon: ShoppingBag },
     { label: "Planos", href: "/pricing", icon: Zap },
@@ -41,7 +41,7 @@ export const Header = () =>
       <div className="w-full flex h-16 items-center justify-between px-6 sm:px-8">
 
         <div className="flex items-center gap-8">
-          <Link to={'/'} className="flex items-center h-16 w-48 overflow-hidden">
+          <Link to={'/dashboard'} className="flex items-center h-16 w-48 overflow-hidden">
             <img
                 src={logo1}
                 alt="Juntos na Meta"

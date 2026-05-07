@@ -10,14 +10,17 @@ import logo from "../../assets/icon.png";
 import { useLogin } from "../../hooks/user/useLogin";
 import { useCreateUser } from "../../hooks/user/useCreateUser";
 import { toast } from "sonner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../hooks/auth/useAuth";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export const AuthPage = () => 
 {
     const { isAuthenticated, isLoading } = useAuth();
+    const [searchParams] = useSearchParams();
+    const defaultTab = searchParams.get("tab") === "register" ? "register" : "login";
+    const [activeTab, setActiveTab] = useState<"login" | "register">(defaultTab);
     const { execute: login, loading: loadingLogin } = useLogin();
     const { execute: register, loading: loadingRegister } = useCreateUser();
     const navigate = useNavigate();
@@ -25,7 +28,7 @@ export const AuthPage = () =>
 
     useEffect(() => {
         if (!isLoading && isAuthenticated) {
-            navigate("/", { replace: true });
+            navigate("/dashboard", { replace: true });
         }
     }, [isAuthenticated, isLoading, navigate]);
 
@@ -55,7 +58,7 @@ export const AuthPage = () =>
             {
                 await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
                 toast.success("Login efetuado com sucesso.");
-                navigate('/', { replace: true });
+                navigate('/dashboard', { replace: true });
             }else{
                 toast.error("Não foi possível efetuar o login!")
             }
@@ -73,7 +76,8 @@ export const AuthPage = () =>
 
             if(result.success)
             {
-                toast.success("Registro efetuado com sucesso. Agora faça o seu login!")
+                toast.success("Conta criada com sucesso. Faça o seu login!");
+                setActiveTab("login");
             }else{
                 toast.error("Não foi possível criar o usuário. Email já existente!")
             }
@@ -93,7 +97,7 @@ export const AuthPage = () =>
                 </p>
             </div>
 
-            <Tabs defaultValue="login" className="w-full max-w-md">
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "login" | "register")} className="w-full max-w-md">
                 <TabsList className="grid w-full grid-cols-2 bg-slate-200/50 rounded-lg">
                     <TabsTrigger value="login">Entrar</TabsTrigger>
                     <TabsTrigger value="register">Criar conta</TabsTrigger>

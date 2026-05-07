@@ -18,6 +18,7 @@ const makeGoal = (userId = USER_ID) => Goal.with({
     targetAmount: 1000,
     deadline: new Date(Date.now() + 86400000).toISOString(),
     userID: userId,
+    challengeType: "CLASSICO",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
 });
@@ -154,6 +155,7 @@ describe('DownloadPdfUseCase', () => {
                 targetAmount: 1000,
                 deadline: new Date(Date.now() + 86400000).toISOString(),
                 userID: USER_ID,
+                challengeType: "CLASSICO",
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });

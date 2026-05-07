@@ -3,6 +3,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Toaster } from "sonner";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Dashboard } from "./pages/dashboard/dashboard";
+import { LandingPage } from "./pages/landing/LandingPage";
 import { GoalDetails } from "./pages/goals/[id]";
 import { AuthPage } from "./pages/user/AuthPage";
 import { ProtectedRoute } from "./components/route/ProtectecRoute";
@@ -33,6 +34,7 @@ function App() {
         <Toaster richColors position="top-right" />
         <Routes>
           {/* Public routes */}
+          <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />}/>
           <Route path="/reset-password" element={<ResetPasswordPage />}/>
@@ -45,7 +47,7 @@ function App() {
 
           {/* Protected user routes */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Dashboard />} />
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/goals/:id" element={<GoalDetails />} />
             <Route path="/store" element={<StorePage />} />
             <Route path="/pricing" element={<PricingPage />} />
