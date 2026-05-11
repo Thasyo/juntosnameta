@@ -9,6 +9,7 @@ COPY tsconfig*.json ./
 COPY vite.config.ts ./
 COPY components.json ./
 COPY index.html ./
+COPY public ./public
 COPY src ./src
 
 ARG VITE_API_URL=http://localhost:3000
