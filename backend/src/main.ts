@@ -29,6 +29,8 @@ import { DeleteGoalUseCase } from "./usecases/goal/DeleteGoal.usecase";
 import { DeleteGoalRoute } from "./infra/api/express/routes/goal/DeleteGoal.express.route";
 import { WithdrawAmountFromGoalUseCase } from "./usecases/goal/WithdrawAmountFromGoal.usecase";
 import { WithdrawAmountFromGoalRoute } from "./infra/api/express/routes/goal/WithdrawAmountFromGoal.express.route";
+import { GetGoalAnalyticsUseCase } from "./usecases/goal/GetGoalAnalytics.usecase";
+import { GetGoalAnalyticsRoute } from "./infra/api/express/routes/goal/GetGoalAnalytics.express.route";
 import { LoginUseCase } from "./usecases/auth/Login.usecase";
 import { LoginRoute } from "./infra/api/express/routes/auth/Login.express.route";
 import { MeRoute } from "./infra/api/express/routes/auth/Me.express.route";
@@ -161,6 +163,7 @@ async function main()
         const updateGoalUseCase = UpdateGoalUseCase.create(goalRepository);
         const deleteGoalUseCase = DeleteGoalUseCase.create(goalRepository);
         const withdrawAmountFromGoalUseCase = WithdrawAmountFromGoalUseCase.create(goalProgressRepository, goalTransactionRepository);
+        const getGoalAnalyticsUseCase = GetGoalAnalyticsUseCase.create(goalRepository, goalProgressRepository, goalTransactionRepository);
 
         // PDF use cases
         const createPdfOrderUseCase = CreatePdfOrderUseCase.create(pdfConfigRepository, orderRepository, stripeGateway);
@@ -217,6 +220,7 @@ async function main()
             AddAmountToGoalRoute.create(addAmountToGoalUseCase),
             WithdrawAmountFromGoalRoute.create(withdrawAmountFromGoalUseCase),
             FindGoalsByUserIdRoute.create(findGoalsByUserIdUseCase),
+            GetGoalAnalyticsRoute.create(getGoalAnalyticsUseCase),
             FindGoalByIdRoute.create(findGoalByIdUseCase),
             UpdateGoalRoute.create(updateGoalUseCase),
             DeleteGoalRoute.create(deleteGoalUseCase),

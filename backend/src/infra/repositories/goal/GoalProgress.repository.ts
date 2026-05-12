@@ -93,7 +93,7 @@ export class GoalProgressRepository implements GoalProgressGateway
             return GoalProgress.with({
                 id: response.id,
                 goalId: response.goalId,
-                savedAmount: response.savedAmount,
+                savedAmount: Number(response.savedAmount),
                 createdAt: response.createdAt,
                 updatedAt: response.updatedAt
             });
