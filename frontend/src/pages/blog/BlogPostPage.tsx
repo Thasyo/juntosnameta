@@ -67,7 +67,7 @@ export const BlogPostPage = () => {
                 )}
 
                 <div
-                    className="prose prose-slate max-w-none prose-headings:text-slate-900 prose-a:text-emerald-600 prose-strong:text-slate-800"
+                    className="blog-content"
                     dangerouslySetInnerHTML={{ __html: post.content }}
                 />
             </div>
