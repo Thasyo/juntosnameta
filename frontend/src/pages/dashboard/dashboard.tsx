@@ -3,12 +3,17 @@ import { GoalList } from "../../components/goal/GoalList";
 import { useGoalsByUserId } from "../../hooks/goal/useGoalsByUserId";
 import { CreateGoalModal } from "../../components/goal/CreateGoalModal";
 import { useAuth } from "../../hooks/auth/useAuth";
+import { DashboardAnalytics } from "../../components/goal/DashboardAnalytics";
+import { useGoalAnalytics } from "../../hooks/goal/useGoalAnalytics";
 
 export const Dashboard = () => {
     const {goals, loading, refetch} = useGoalsByUserId();
+    const { analytics, loading: analyticsLoading, refetch: refetchAnalytics } = useGoalAnalytics();
+
+    const refetchAll = () => { refetch(); refetchAnalytics(); };
     const { isAuthenticated, isLoading: authLoading } = useAuth();
 
-    if(loading || authLoading)
+    if(loading || authLoading || analyticsLoading)
     {
         return (
             <div className="fixed inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm z-100">
@@ -30,7 +35,7 @@ export const Dashboard = () => {
         <div className="flex flex-col justify-center w-full h-full">
             <div className="flex justify-between items-center m-2 gap-4 p-4">
                 <h1 className="text-2xl text-center font-semibold" >Caixinhas</h1>
-                <CreateGoalModal refetch={refetch} />
+                <CreateGoalModal refetch={refetchAll} />
             </div>
             {goals.length === 0 ? (
                 <div className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 
@@ -49,11 +54,12 @@ export const Dashboard = () => {
                     </p>
                 </div>
 
-                <CreateGoalModal refetch={refetch} />
+                <CreateGoalModal refetch={refetchAll} />
             </div>
             ): (
-                <GoalList goals={goals} onDeleteSuccess={refetch}/>
+                <GoalList goals={goals} onDeleteSuccess={refetchAll}/>
             )}
+            <DashboardAnalytics analytics={analytics} />
         </div>
     )
 }

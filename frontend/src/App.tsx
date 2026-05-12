@@ -24,6 +24,7 @@ import { AdminBlogPage } from './pages/admin/blog/AdminBlogPage';
 import { AdminStorePage } from './pages/admin/store/AdminStorePage';
 import { AdminUsersPage } from './pages/admin/users/AdminUsersPage';
 import { AdminSubscriptionsPage } from './pages/admin/subscriptions/AdminSubscriptionsPage';
+import { AnalyticsPage } from './pages/analytics/AnalyticsPage';
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ function App() {
           {/* Protected user routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/goals/:id" element={<GoalDetails />} />
             <Route path="/store" element={<StorePage />} />
             <Route path="/pricing" element={<PricingPage />} />
