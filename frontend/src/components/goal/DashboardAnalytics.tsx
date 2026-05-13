@@ -17,6 +17,7 @@ import { format, subMonths, isAfter, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ArrowDownCircle, ArrowUpCircle, TrendingUp } from "lucide-react";
 import type { GoalAnalytics } from "../../hooks/goal/useGoalAnalytics";
+import { useEffectiveTier } from "../../hooks/useEffectiveTier";
 
 const GOAL_COLORS = [
     "#10b981", "#6366f1", "#f59e0b", "#3b82f6", "#ef4444",
@@ -367,6 +368,7 @@ type Props = {
 
 export function DashboardAnalytics({ analytics }: Props) {
     const { goals, transactions } = analytics;
+    const tier = useEffectiveTier();
 
     if (goals.length === 0) return null;
 
@@ -382,7 +384,16 @@ export function DashboardAnalytics({ analytics }: Props) {
                 </Link>
             </div>
 
-            <EvolutionChart transactions={transactions} goals={goals} />
+            <div className={`grid gap-4 ${tier === "FREE" ? "grid-cols-1 lg:grid-cols-3" : "grid-cols-1"}`}>
+                <div className={tier === "FREE" ? "lg:col-span-2" : ""}>
+                    <EvolutionChart transactions={transactions} goals={goals} />
+                </div>
+                {tier === "FREE" && (
+                    <div>
+                        <OverallProgress goals={goals} />
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

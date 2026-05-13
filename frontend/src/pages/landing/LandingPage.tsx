@@ -113,6 +113,7 @@ const PLANS = [
             "Criação ilimitada de metas",
             "Acompanhamento de progresso",
             "3 tipos de caixinha (Clássico, Crescente e Decrescente)",
+            "Dashboard básico (Evolução e Você está aqui)",
             "PDF da meta",
         ],
         cta: "Criar conta grátis",
@@ -128,6 +129,7 @@ const PLANS = [
         features: [
             "Tudo do Freemium",
             "Tipos Ímpar e Par desbloqueados",
+            "Dashboard Completo com todos os gráficos de análise",
             "Suporte prioritário",
         ],
         cta: "Assinar o Pro",

@@ -1,6 +1,9 @@
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import { useAuth } from "../../hooks/auth/useAuth";
 import { useGoalAnalytics } from "../../hooks/goal/useGoalAnalytics";
+import { useEffectiveTier } from "../../hooks/useEffectiveTier";
 import {
     EvolutionChart,
     OverallProgress,
@@ -9,9 +12,34 @@ import {
     RecentTransactions,
 } from "../../components/goal/DashboardAnalytics";
 
+function LockedChart({ children }: { children: ReactNode }) {
+    return (
+        <div className="relative rounded-2xl overflow-hidden">
+            <div className="opacity-40 blur-[2px] pointer-events-none select-none">
+                {children}
+            </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/50">
+                <div className="flex items-center justify-center h-10 w-10 rounded-full bg-emerald-50 border border-emerald-200">
+                    <Lock className="h-5 w-5 text-emerald-600" />
+                </div>
+                <p className="text-sm font-semibold text-slate-800 text-center px-4">
+                    Disponível nos planos Pro e Premium
+                </p>
+                <Link
+                    to="/pricing"
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+                >
+                    Ver planos
+                </Link>
+            </div>
+        </div>
+    );
+}
+
 export const AnalyticsPage = () => {
     const { analytics, loading: analyticsLoading } = useGoalAnalytics();
     const { isAuthenticated, isLoading: authLoading } = useAuth();
+    const tier = useEffectiveTier();
 
     if (analyticsLoading || authLoading) {
         return (
@@ -29,6 +57,7 @@ export const AnalyticsPage = () => {
     if (!isAuthenticated) return null;
 
     const { goals, transactions, recentTransactions } = analytics;
+    const isFree = tier === "FREE";
 
     if (goals.length === 0) {
         return (
@@ -52,11 +81,24 @@ export const AnalyticsPage = () => {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <DistributionChart goals={goals} />
-                <ProgressComparison goals={goals} />
+                {isFree ? (
+                    <>
+                        <LockedChart><DistributionChart goals={goals} /></LockedChart>
+                        <LockedChart><ProgressComparison goals={goals} /></LockedChart>
+                    </>
+                ) : (
+                    <>
+                        <DistributionChart goals={goals} />
+                        <ProgressComparison goals={goals} />
+                    </>
+                )}
             </div>
 
-            <RecentTransactions recentTransactions={recentTransactions} />
+            {isFree ? (
+                <LockedChart><RecentTransactions recentTransactions={recentTransactions} /></LockedChart>
+            ) : (
+                <RecentTransactions recentTransactions={recentTransactions} />
+            )}
         </div>
     );
 };

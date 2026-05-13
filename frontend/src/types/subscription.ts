@@ -26,6 +26,7 @@ export const PLANS: PlanInfo[] = [
         features: [
             "Tudo do plano Freemium",
             "Novos tipos de caixinhas: Ímpar e Par",
+            "Dashboard Completo com todos os gráficos de análise",
             "Suporte prioritário",
         ],
     },
