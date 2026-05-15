@@ -17,7 +17,7 @@ export class PasswordResetTokenRepository implements PasswordToken
     {
         const token = uuidv4();
         const expiresAt = new Date();
-        expiresAt.setHours(expiresAt.getMinutes() + 15);
+        expiresAt.setMinutes(expiresAt.getMinutes() + 15);
 
         await this.prismaClient.passwordResetToken.deleteMany({
             where: { userId }

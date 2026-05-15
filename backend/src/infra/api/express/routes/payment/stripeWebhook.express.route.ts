@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import Stripe from "stripe";
 import { HttpMethod, type Route } from "../route";
 import { ConfirmPdfPaymentUseCase } from "../../../../../usecases/pdfConfiguration/confirmPdfPayment.usecase";
 import { ConfirmSubscriptionPaymentUseCase } from "../../../../../usecases/subscription/ConfirmSubscriptionPayment.usecase";
@@ -6,19 +7,27 @@ import type { SubscriptionPlan } from "../../../../../domain/subscription/entity
 
 export class StripeWebhookRoute implements Route
 {
+    private readonly stripe: Stripe.Stripe;
+
     private constructor(
         private readonly path: string,
         private readonly method: HttpMethod,
         private readonly confirmPdfPayment: ConfirmPdfPaymentUseCase,
-        private readonly confirmSubscriptionPayment: ConfirmSubscriptionPaymentUseCase
-    ){}
+        private readonly confirmSubscriptionPayment: ConfirmSubscriptionPaymentUseCase,
+        stripeSecretKey: string,
+        private readonly webhookSecret: string
+    ){
+        this.stripe = new (Stripe as any)(stripeSecretKey, { apiVersion: '2023-10-16' });
+    }
 
     public static create(
         confirmPdfPayment: ConfirmPdfPaymentUseCase,
-        confirmSubscriptionPayment: ConfirmSubscriptionPaymentUseCase
+        confirmSubscriptionPayment: ConfirmSubscriptionPaymentUseCase,
+        stripeSecretKey: string,
+        webhookSecret: string
     ): StripeWebhookRoute
     {
-        return new StripeWebhookRoute("/webhooks/stripe", HttpMethod.POST, confirmPdfPayment, confirmSubscriptionPayment);
+        return new StripeWebhookRoute("/webhooks/stripe", HttpMethod.POST, confirmPdfPayment, confirmSubscriptionPayment, stripeSecretKey, webhookSecret);
     }
 
     public getPath(): string { return this.path; }
@@ -30,11 +39,20 @@ export class StripeWebhookRoute implements Route
         {
             try
             {
-                const isBuffer = request.body instanceof Buffer;
+                const sig = request.headers['stripe-signature'] as string;
 
-                const event = isBuffer
-                    ? JSON.parse(request.body.toString())
-                    : request.body;
+                if (!sig) {
+                    response.status(400).json({ error: "Assinatura Stripe ausente" });
+                    return;
+                }
+
+                let event: ReturnType<typeof this.stripe.webhooks.constructEvent>;
+                try {
+                    event = this.stripe.webhooks.constructEvent(request.body, sig, this.webhookSecret);
+                } catch (err) {
+                    response.status(400).json({ error: `Assinatura inválida: ${(err as Error).message}` });
+                    return;
+                }
 
                 if (!event?.type) {
                     response.status(400).json({ error: "Evento inválido" });
@@ -60,13 +78,13 @@ export class StripeWebhookRoute implements Route
                     if (mode === "subscription") {
                         try {
                             const meta = session.metadata ?? {};
-                            const subscriptionId = session.subscription;
-                            const customerId = session.customer;
+                            const subscriptionId = session.subscription as string;
+                            const customerId = session.customer as string;
 
                             await this.confirmSubscriptionPayment.execute({
                                 stripeSubscriptionId: subscriptionId,
                                 stripeCustomerId: customerId,
-                                userId: meta.userId,
+                                userId: meta.userId ?? '',
                                 plan: meta.plan as SubscriptionPlan,
                                 currentPeriodStart: new Date().toISOString(),
                                 currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),

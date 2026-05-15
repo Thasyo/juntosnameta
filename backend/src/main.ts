@@ -229,7 +229,7 @@ async function main()
             DownloadPdfRoute.create(downloadPdfUseCase),
             PreviewPdfRoute.create(previewPdfUseCase),
             // Webhook
-            StripeWebhookRoute.create(confirmPdfPaymentUseCase, confirmSubscriptionPaymentUseCase),
+            StripeWebhookRoute.create(confirmPdfPaymentUseCase, confirmSubscriptionPaymentUseCase, process.env.STRIPE_SECRET_KEY as string, process.env.STRIPE_WEBHOOK_SECRET as string),
             // Subscription routes
             CreateSubscriptionCheckoutRoute.create(createSubscriptionCheckoutUseCase),
             FindSubscriptionByUserIdRoute.create(findSubscriptionByUserIdUseCase),
