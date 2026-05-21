@@ -103,9 +103,9 @@ export class ApiExpress implements Api {
         return new ApiExpress(routes, env, premiumMiddleware);
     }
 
-    private isPremiumRoute(path: string): boolean
+    private isPremiumRoute(_path: string): boolean
     {
-        return path.startsWith("/blog");
+        return false;
     }
 
     private isAdminRoute(path: string): boolean
@@ -122,7 +122,8 @@ export class ApiExpress implements Api {
             path.startsWith("/pdf/checkout") ||
             path.startsWith("/pdf/download") ||
             path.startsWith("/pdf/preview") ||
-            path.startsWith("/subscriptions")
+            path.startsWith("/subscriptions") ||
+            path.startsWith("/blog")
         );
     }
 

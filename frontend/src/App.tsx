@@ -7,7 +7,6 @@ import { LandingPage } from "./pages/landing/LandingPage";
 import { GoalDetails } from "./pages/goals/[id]";
 import { AuthPage } from "./pages/user/AuthPage";
 import { ProtectedRoute } from "./components/route/ProtectecRoute";
-import { PremiumRoute } from "./components/route/PremiumRoute";
 import { AdminRoute } from "./components/route/AdminRoute";
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
@@ -40,14 +39,10 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />}/>
           <Route path="/reset-password" element={<ResetPasswordPage />}/>
 
-          {/* Premium-only routes */}
-          <Route element={<PremiumRoute />}>
-            <Route path="/blog" element={<BlogPage />} />
-            <Route path="/blog/:slug" element={<BlogPostPage />} />
-          </Route>
-
           {/* Protected user routes */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/goals/:id" element={<GoalDetails />} />
