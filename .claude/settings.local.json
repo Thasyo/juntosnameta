@@ -10,7 +10,8 @@
       "Bash(git pull *)",
       "Bash(git merge *)",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\" -Recurse -Depth 2)",
-      "Bash(Select-Object FullName)"
+      "Bash(Select-Object FullName)",
+      "Bash(npx tsc *)"
     ]
   }
 }
