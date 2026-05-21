@@ -115,6 +115,16 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-9px); }
+}
+
+@keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
 @layer utilities {
     .no-scrollbar {
         scrollbar-width: none;
@@ -122,6 +132,12 @@
     }
     .no-scrollbar::-webkit-scrollbar {
         display: none;
+    }
+    .animate-float {
+        animation: float 3.2s ease-in-out infinite;
+    }
+    .animate-spin-slow {
+        animation: spin-slow 12s linear infinite;
     }
 }
 

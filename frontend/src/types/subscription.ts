@@ -27,8 +27,8 @@ export const PLANS: PlanInfo[] = [
         originalPrice: 19.99,
         features: [
             "Tudo do plano Freemium",
-            "Novos tipos de caixinhas: Ímpar e Par",
-            "Dashboard Completo com todos os gráficos de análise",
+            "Tipos de caixinha Ímpar e Par desbloqueados",
+            "Dashboard completo: distribuição, comparação e histórico de movimentações",
             "Suporte prioritário",
         ],
     },
@@ -40,8 +40,7 @@ export const PLANS: PlanInfo[] = [
         highlighted: true,
         features: [
             "Tudo do plano Pro",
-            "Novos tipos de caixinhas: Fixo, Fibonacci e Aleatório",
-            "Blog exclusivo: renda extra, educação financeira e muito mais",
+            "Tipos de caixinha Fixo, Fibonacci e Aleatório desbloqueados",
             "Suporte VIP 24h",
         ],
     },
