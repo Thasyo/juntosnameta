@@ -373,8 +373,8 @@ export function DashboardAnalytics({ analytics }: Props) {
     if (goals.length === 0) return null;
 
     return (
-        <div className="flex flex-col gap-4 px-4 pb-8 mx-2">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 mt-2">
+        <div className="flex flex-col gap-4 px-4 sm:px-8 pt-6 pb-8 border-t border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
                 <h2 className="text-xl font-semibold text-slate-900">Análise das caixinhas</h2>
                 <Link
                     to="/analytics"
