@@ -2,7 +2,15 @@
   "permissions": {
     "allow": [
       "PowerShell(Get-ChildItem \"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\backend\\\\src\" -Recurse -Directory | Select-Object FullName | ForEach-Object {$_.FullName.Replace\\(\"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\backend\\\\src\\\\\", \"\"\\)} | Sort-Object)",
-      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\frontend\\\\src\" -Recurse -Directory | Select-Object FullName | ForEach-Object {$_.FullName.Replace\\(\"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\frontend\\\\src\\\\\", \"\"\\)} | Sort-Object)"
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\frontend\\\\src\" -Recurse -Directory | Select-Object FullName | ForEach-Object {$_.FullName.Replace\\(\"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\\\\frontend\\\\src\\\\\", \"\"\\)} | Sort-Object)",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)",
+      "Bash(git pull *)",
+      "Bash(git merge *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\thasy\\\\Projetos Pessoais\\\\juntosnameta\" -Recurse -Depth 2)",
+      "Bash(Select-Object FullName)"
     ]
   }
 }
