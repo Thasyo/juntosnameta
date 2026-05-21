@@ -25,8 +25,8 @@ export type CreateSubscriptionProps = {
 };
 
 export const PLAN_PRICES: Record<SubscriptionPlan, number> = {
-    PRO: 19.99,
-    PREMIUM: 29.99,
+    PRO: 7.99,
+    PREMIUM: 10.99,
 };
 
 export class Subscription {

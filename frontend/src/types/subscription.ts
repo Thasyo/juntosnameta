@@ -14,6 +14,7 @@ export interface PlanInfo {
     plan: SubscriptionPlan;
     name: string;
     price: number;
+    originalPrice?: number;
     features: string[];
     highlighted?: boolean;
 }
@@ -22,7 +23,8 @@ export const PLANS: PlanInfo[] = [
     {
         plan: "PRO",
         name: "Plano Pro",
-        price: 19.99,
+        price: 7.99,
+        originalPrice: 19.99,
         features: [
             "Tudo do plano Freemium",
             "Novos tipos de caixinhas: Ímpar e Par",
@@ -33,7 +35,8 @@ export const PLANS: PlanInfo[] = [
     {
         plan: "PREMIUM",
         name: "Plano Premium",
-        price: 29.99,
+        price: 10.99,
+        originalPrice: 29.99,
         highlighted: true,
         features: [
             "Tudo do plano Pro",

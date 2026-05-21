@@ -123,7 +123,9 @@ const PLANS = [
     },
     {
         name: "Pro",
-        price: "R$ 19,99",
+        price: "R$ 7,99",
+        originalPrice: "R$ 19,99",
+        discount: "60% OFF",
         priceDetail: "/mês",
         description: "Mais controle sobre como você guarda.",
         features: [
@@ -139,7 +141,9 @@ const PLANS = [
     },
     {
         name: "Premium",
-        price: "R$ 29,99",
+        price: "R$ 10,99",
+        originalPrice: "R$ 29,99",
+        discount: "63% OFF",
         priceDetail: "/mês",
         description: "A experiência completa para chegar mais rápido.",
         features: [
@@ -466,13 +470,28 @@ export const LandingPage = () => {
                                 )}
 
                                 <div className="mb-6">
-                                    <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
+                                        {"discount" in plan && plan.discount && (
+                                            <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-0.5 rounded-full shrink-0">
+                                                {plan.discount as string}
+                                            </span>
+                                        )}
+                                    </div>
                                     <p className="text-slate-500 text-sm mt-1">{plan.description}</p>
-                                    <div className="flex items-baseline gap-1 mt-5">
-                                        <span className={`text-4xl font-extrabold ${plan.priceStyle}`}>
-                                            {plan.price}
-                                        </span>
-                                        <span className="text-slate-400 text-sm">{plan.priceDetail}</span>
+                                    <div className="flex flex-col mt-4">
+                                        {"originalPrice" in plan && plan.originalPrice && (
+                                            <span className="text-slate-400 text-base line-through">
+                                                {plan.originalPrice as string}
+                                                <span className="text-xs ml-1">{plan.priceDetail}</span>
+                                            </span>
+                                        )}
+                                        <div className="flex items-baseline gap-1">
+                                            <span className={`text-4xl font-extrabold ${plan.priceStyle}`}>
+                                                {plan.price}
+                                            </span>
+                                            <span className="text-slate-400 text-sm">{plan.priceDetail}</span>
+                                        </div>
                                     </div>
                                 </div>
 

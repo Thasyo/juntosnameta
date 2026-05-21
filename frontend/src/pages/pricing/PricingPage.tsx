@@ -49,12 +49,27 @@ export const PricingPage = () => {
                             )}
 
                             <div className="mb-6">
-                                <h2 className="text-2xl font-bold text-slate-900 mb-1">{plan.name}</h2>
-                                <div className="flex items-baseline gap-1 mt-3">
-                                    <span className="text-4xl font-extrabold text-emerald-700">
-                                        R${plan.price.toFixed(2).replace(".", ",")}
-                                    </span>
-                                    <span className="text-slate-500 text-sm">/mês</span>
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                    <h2 className="text-2xl font-bold text-slate-900">{plan.name}</h2>
+                                    {plan.originalPrice && (
+                                        <span className="bg-red-100 text-red-600 text-xs font-bold px-2 py-0.5 rounded-full shrink-0">
+                                            {Math.round((1 - plan.price / plan.originalPrice) * 100)}% OFF
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex flex-col mt-3">
+                                    {plan.originalPrice && (
+                                        <span className="text-slate-400 text-base line-through">
+                                            R${plan.originalPrice.toFixed(2).replace(".", ",")}
+                                            <span className="text-xs ml-1">/mês</span>
+                                        </span>
+                                    )}
+                                    <div className="flex items-baseline gap-1">
+                                        <span className="text-4xl font-extrabold text-emerald-700">
+                                            R${plan.price.toFixed(2).replace(".", ",")}
+                                        </span>
+                                        <span className="text-slate-500 text-sm">/mês</span>
+                                    </div>
                                 </div>
                             </div>
 
