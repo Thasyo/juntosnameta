@@ -11,13 +11,17 @@ const formatPrice = (price?: number) => {
 
 const ProductCard = ({ product }: { product: AffiliateProduct }) => (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col h-full">
-        {product.imageUrl ? (
-            <img src={product.imageUrl} alt={product.name} className="w-full h-36 object-cover" />
-        ) : (
-            <div className="w-full h-36 bg-emerald-50 flex items-center justify-center">
-                <ShoppingBag className="h-8 w-8 text-emerald-300" />
-            </div>
-        )}
+        <div className="w-full aspect-[4/3] bg-slate-50 flex items-center justify-center overflow-hidden border-b border-slate-100">
+            {product.imageUrl ? (
+                <img
+                    src={product.imageUrl}
+                    alt={product.name}
+                    className="w-full h-full object-contain p-3"
+                />
+            ) : (
+                <ShoppingBag className="h-8 w-8 text-slate-300" />
+            )}
+        </div>
         <div className="p-4 flex flex-col flex-1">
             {product.categoryName && (
                 <span className="text-xs text-emerald-600 font-medium mb-1">{product.categoryName}</span>
