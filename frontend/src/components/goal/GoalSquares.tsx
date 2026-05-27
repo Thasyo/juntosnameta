@@ -12,14 +12,29 @@ import {
 } from "../ui/alert-dialog";
 import { useAddAmount } from "../../hooks/goal/useAddAmount";
 import { useWithdrawAmount } from "../../hooks/goal/useWithdrawAmount";
+import { useAuth } from "../../hooks/auth/useAuth";
 import { toast } from "sonner";
 import { generateBlocks, type Block, type ChallengeType } from "../../utils/challengeBlocks";
+import { MilestoneModal } from "./MilestoneModal";
+
+const MILESTONES = [25, 50, 75, 100] as const;
+type Milestone = typeof MILESTONES[number];
+
+function detectMilestone(prevProgress: number, newProgress: number): Milestone | null {
+    for (const m of MILESTONES) {
+        if (prevProgress < m && newProgress >= m) return m;
+    }
+    return null;
+}
 
 export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
 
     const { execute: addAmount, loading: isAdding } = useAddAmount();
     const { execute: withdrawAmount, loading: isWithdrawing } = useWithdrawAmount();
+    const { data: authData } = useAuth();
     const isLoading = isAdding || isWithdrawing;
+
+    const [milestoneData, setMilestoneData] = useState<{ milestone: Milestone } | null>(null);
 
     const savedAmountFromDB: number = goal.data.savedAmount || 0;
     const targetAmount: number = goal.data.targetAmount;
@@ -71,6 +86,15 @@ export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
 
         if (result.success) {
             toast.success("Meta atualizada com sucesso!");
+
+            if (delta > 0) {
+                const prevProgress = (savedAmountFromDB / targetAmount) * 100;
+                const newSaved = result.data?.amount ?? savedAmountFromDB + delta;
+                const newProgress = (newSaved / targetAmount) * 100;
+                const hit = detectMilestone(prevProgress, newProgress);
+                if (hit) setMilestoneData({ milestone: hit });
+            }
+
             onSaveSuccess();
         } else {
             toast.error("Erro ao atualizar a meta.");
@@ -78,6 +102,7 @@ export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
     };
 
     return (
+        <>
         <div className="p-6 pb-32 bg-white rounded-xl shadow-sm border border-gray-100">
             <div className="flex justify-center w-full">
                 <div className="grid grid-cols-[repeat(auto-fit,96px)] justify-center gap-3 mb-8 w-full">
@@ -160,5 +185,16 @@ export const GoalSquares = ({ goal, onSaveSuccess }: any) => {
                 </div>
             </div>
         </div>
+
+        {milestoneData && (
+            <MilestoneModal
+                open={!!milestoneData}
+                onOpenChange={(open) => { if (!open) setMilestoneData(null); }}
+                userName={(authData as any)?.user?.name ?? "Campeão"}
+                goalTitle={goal.data.title}
+                milestone={milestoneData.milestone}
+            />
+        )}
+        </>
     );
 };
