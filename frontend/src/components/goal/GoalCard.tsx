@@ -1,4 +1,4 @@
-import { Trash2, Target, ArrowRight, FileDown, Lock } from "lucide-react";
+import { Trash2, Target, ArrowRight, FileDown, Lock, Pencil } from "lucide-react";
 import { Button } from "../ui/button";
 import { Progress } from "../ui/progress";
 import { Link } from "react-router-dom";
@@ -8,6 +8,7 @@ import { useEffectiveTier } from "../../hooks/useEffectiveTier";
 import { toast } from "sonner";
 import { useState } from "react";
 import { GeneratePdfModal } from "../pdf/GeneratePdfModal";
+import { EditGoalModal } from "./EditGoalModal";
 import {
     canUseChallengeType,
     CHALLENGE_LABELS,
@@ -19,6 +20,7 @@ export const GoalCard = ({ goal, onDeleteSuccess }: any) =>
     const { execute: deleteGoal, loading } = useDeleteGoal();
     const userTier = useEffectiveTier();
     const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
     const challengeType = (goal.challengeType ?? "CLASSICO") as ChallengeType;
     const isLocked = !canUseChallengeType(userTier, challengeType);
@@ -46,6 +48,15 @@ export const GoalCard = ({ goal, onDeleteSuccess }: any) =>
                         </span>
                     )}
                 </div>
+                <div className="flex items-center gap-1">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground hover:text-emerald-600 h-8 w-8"
+                        onClick={() => setIsEditModalOpen(true)}
+                    >
+                        <Pencil className="h-4 w-4" />
+                    </Button>
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive h-8 w-8">
@@ -71,6 +82,7 @@ export const GoalCard = ({ goal, onDeleteSuccess }: any) =>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
+                </div>
             </div>
 
             <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
@@ -120,6 +132,13 @@ export const GoalCard = ({ goal, onDeleteSuccess }: any) =>
                 goal={goal}
                 open={isPdfModalOpen}
                 onOpenChange={setIsPdfModalOpen}
+            />
+
+            <EditGoalModal
+                goalId={goal.id}
+                open={isEditModalOpen}
+                onOpenChange={setIsEditModalOpen}
+                refetch={onDeleteSuccess}
             />
         </div>
     );
