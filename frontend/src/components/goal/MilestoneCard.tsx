@@ -10,17 +10,20 @@ interface MilestoneCardProps {
 const MONTHS = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
 
 const MILESTONE_CONFIG = {
-    25:  { message: "Você deu o primeiro grande passo. Continue firme nessa jornada!" },
-    50:  { message: "Você está exatamente na metade. Cada aporte te aproxima mais." },
-    75:  { message: "Está quase lá. Mantenha o ritmo — cada aporte conta." },
-    100: { message: "Meta conquistada! Você chegou até o fim. Incrível dedicação!" },
+    25:  { message: "Você deu o primeiro grande passo.\nContinue firme nessa jornada!" },
+    50:  { message: "Você está exatamente na metade.\nCada aporte te aproxima mais." },
+    75:  { message: "Está quase lá. Mantenha o ritmo —\ncada aporte conta." },
+    100: { message: "Meta conquistada! Você chegou\naté o fim. Incrível dedicação!" },
 };
 
-const CARD_W = 420;
-const CARD_H = 620;
+// 9:16 — exports at 1080×1920 with pixelRatio 2
+const CARD_W = 540;
+const CARD_H = 960;
 
-const RADIUS = 58;
+const RADIUS = 90;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const SVG_SIZE = 220;
+const SVG_CENTER = SVG_SIZE / 2;
 
 function Diamond({ x, y, size = 8, opacity = 0.25 }: { x: number; y: number; size?: number; opacity?: number }) {
     return (
@@ -49,32 +52,56 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                 style={{
                     width: CARD_W,
                     height: CARD_H,
-                    background: "radial-gradient(ellipse at 55% 35%, #1a5c38 0%, #0d3d24 60%, #072b18 100%)",
-                    borderRadius: 24,
+                    background: "radial-gradient(ellipse at 55% 30%, #1a5c38 0%, #0d3d24 55%, #072b18 100%)",
+                    borderRadius: 28,
                     display: "flex",
                     flexDirection: "column",
-                    padding: "28px 32px 24px",
+                    padding: "48px 44px 44px",
                     fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
                     boxSizing: "border-box",
                     position: "relative",
                     overflow: "hidden",
-                    gap: 0,
                 }}
             >
-                {/* decorative diamonds */}
-                <Diamond x={22}  y={110} size={7}  opacity={0.3} />
-                <Diamond x={380} y={80}  size={9}  opacity={0.25} />
-                <Diamond x={55}  y={340} size={6}  opacity={0.2} />
-                <Diamond x={370} y={310} size={7}  opacity={0.25} />
-                <Diamond x={30}  y={520} size={8}  opacity={0.3} />
-                <Diamond x={390} y={480} size={6}  opacity={0.2} />
-                <Diamond x={200} y={50}  size={5}  opacity={0.2} />
+                {/* decorative diamonds — spread across 9:16 canvas */}
+                <Diamond x={18}  y={90}  size={8}  opacity={0.30} />
+                <Diamond x={490} y={70}  size={10} opacity={0.22} />
+                <Diamond x={50}  y={240} size={6}  opacity={0.20} />
+                <Diamond x={475} y={210} size={7}  opacity={0.25} />
+                <Diamond x={22}  y={460} size={9}  opacity={0.28} />
+                <Diamond x={490} y={420} size={6}  opacity={0.20} />
+                <Diamond x={200} y={40}  size={5}  opacity={0.18} />
+                <Diamond x={310} y={55}  size={6}  opacity={0.15} />
+                <Diamond x={30}  y={680} size={7}  opacity={0.25} />
+                <Diamond x={488} y={650} size={9}  opacity={0.20} />
+                <Diamond x={60}  y={840} size={8}  opacity={0.28} />
+                <Diamond x={465} y={820} size={6}  opacity={0.18} />
+                <Diamond x={250} y={900} size={5}  opacity={0.15} />
+
+                {/* subtle large circle in background */}
+                <div style={{
+                    position: "absolute",
+                    top: -80,
+                    right: -80,
+                    width: 320,
+                    height: 320,
+                    borderRadius: "50%",
+                    border: "1px solid rgba(167,243,208,0.06)",
+                }} />
+                <div style={{
+                    position: "absolute",
+                    bottom: -60,
+                    left: -60,
+                    width: 240,
+                    height: 240,
+                    borderRadius: "50%",
+                    border: "1px solid rgba(167,243,208,0.06)",
+                }} />
 
                 {/* ── HEADER ── */}
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        {/* house icon (inline SVG) */}
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 44 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                             <path d="M3 12L12 4l9 8" stroke="#a7f3d0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                             <path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" stroke="#a7f3d0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
@@ -82,15 +109,15 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                             src={logo}
                             alt="Juntos na Meta"
                             crossOrigin="anonymous"
-                            style={{ height: 22, objectFit: "contain" }}
+                            style={{ height: 26, objectFit: "contain" }}
                         />
                     </div>
                     <div style={{
                         border: "1px solid rgba(167,243,208,0.35)",
                         borderRadius: 999,
-                        padding: "4px 12px",
+                        padding: "5px 14px",
                         color: "#a7f3d0",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 600,
                         letterSpacing: "0.06em",
                     }}>
@@ -99,19 +126,30 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                 </div>
 
                 {/* ── CIRCULAR PROGRESS ── */}
-                <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
-                    <div style={{ position: "relative", width: 140, height: 140 }}>
-                        <svg width={140} height={140} viewBox="0 0 140 140" style={{ transform: "rotate(-90deg)" }}>
-                            <circle cx={70} cy={70} r={RADIUS} fill="rgba(0,0,0,0.25)" stroke="rgba(255,255,255,0.08)" strokeWidth={10}/>
+                <div style={{ display: "flex", justifyContent: "center", marginBottom: 30 }}>
+                    <div style={{ position: "relative", width: SVG_SIZE, height: SVG_SIZE }}>
+                        <svg width={SVG_SIZE} height={SVG_SIZE} viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`} style={{ transform: "rotate(-90deg)" }}>
                             <circle
-                                cx={70} cy={70} r={RADIUS}
+                                cx={SVG_CENTER} cy={SVG_CENTER} r={RADIUS}
+                                fill="rgba(0,0,0,0.25)"
+                                stroke="rgba(255,255,255,0.08)"
+                                strokeWidth={12}
+                            />
+                            <circle
+                                cx={SVG_CENTER} cy={SVG_CENTER} r={RADIUS}
                                 fill="none"
-                                stroke="#34d399"
-                                strokeWidth={10}
+                                stroke="url(#ringGrad)"
+                                strokeWidth={12}
                                 strokeLinecap="round"
                                 strokeDasharray={CIRCUMFERENCE}
                                 strokeDashoffset={dashOffset}
                             />
+                            <defs>
+                                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stopColor="#10b981" />
+                                    <stop offset="100%" stopColor="#6ee7b7" />
+                                </linearGradient>
+                            </defs>
                         </svg>
                         <div style={{
                             position: "absolute",
@@ -121,24 +159,27 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                             alignItems: "center",
                             justifyContent: "center",
                         }}>
-                            <span style={{ color: "#fff", fontSize: 38, fontWeight: 800, lineHeight: 1 }}>
-                                {milestone}<span style={{ fontSize: 20 }}>%</span>
+                            <span style={{ color: "#fff", fontSize: 52, fontWeight: 800, lineHeight: 1 }}>
+                                {milestone}<span style={{ fontSize: 26 }}>%</span>
+                            </span>
+                            <span style={{ color: "rgba(255,255,255,0.45)", fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", marginTop: 4 }}>
+                                ATINGIDO
                             </span>
                         </div>
                     </div>
                 </div>
 
                 {/* ── MILESTONE BADGE ── */}
-                <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
+                <div style={{ display: "flex", justifyContent: "center", marginBottom: 32 }}>
                     <div style={{
                         border: "1px solid rgba(167,243,208,0.4)",
-                        background: "rgba(52,211,153,0.1)",
+                        background: "rgba(52,211,153,0.12)",
                         borderRadius: 999,
-                        padding: "6px 18px",
+                        padding: "8px 22px",
                         color: "#a7f3d0",
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 700,
-                        letterSpacing: "0.1em",
+                        letterSpacing: "0.12em",
                         textTransform: "uppercase",
                     }}>
                         + MARCO {milestone}% ATINGIDO
@@ -146,17 +187,17 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                 </div>
 
                 {/* ── NAME ── */}
-                <div style={{ textAlign: "center", marginBottom: 10 }}>
-                    <p style={{ color: "#fff", fontSize: 30, fontWeight: 800, margin: 0, lineHeight: 1.15 }}>
+                <div style={{ textAlign: "center", marginBottom: 20 }}>
+                    <p style={{ color: "#fff", fontSize: 38, fontWeight: 800, margin: 0, lineHeight: 1.15 }}>
                         Parabéns,
                     </p>
                     <p style={{
                         color: "#6ee7b7",
-                        fontSize: 28,
+                        fontSize: 36,
                         fontStyle: "italic",
                         fontWeight: 600,
                         fontFamily: "Georgia, 'Times New Roman', serif",
-                        margin: "4px 0 0",
+                        margin: "6px 0 0",
                         lineHeight: 1.2,
                     }}>
                         {userName}
@@ -165,11 +206,12 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
 
                 {/* ── MESSAGE ── */}
                 <p style={{
-                    color: "rgba(255,255,255,0.7)",
-                    fontSize: 13,
+                    color: "rgba(255,255,255,0.65)",
+                    fontSize: 15,
                     textAlign: "center",
-                    lineHeight: 1.6,
-                    margin: "0 0 18px",
+                    lineHeight: 1.7,
+                    margin: "0 0 28px",
+                    whiteSpace: "pre-line",
                 }}>
                     {config.message}
                 </p>
@@ -178,17 +220,17 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                 <div style={{
                     background: "rgba(255,255,255,0.07)",
                     border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: 12,
-                    padding: "14px 18px",
-                    marginBottom: 22,
+                    borderRadius: 16,
+                    padding: "18px 22px 18px",
+                    marginBottom: 30,
                     position: "relative",
                 }}>
                     <span style={{
                         position: "absolute",
-                        top: 8,
-                        left: 14,
+                        top: 10,
+                        left: 18,
                         color: "#6ee7b7",
-                        fontSize: 20,
+                        fontSize: 26,
                         fontWeight: 800,
                         lineHeight: 1,
                         fontFamily: "Georgia, serif",
@@ -197,10 +239,10 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                     </span>
                     <p style={{
                         color: "rgba(255,255,255,0.9)",
-                        fontSize: 16,
+                        fontSize: 18,
                         fontStyle: "italic",
                         fontWeight: 700,
-                        margin: "8px 0 0",
+                        margin: "12px 0 0",
                         lineHeight: 1.5,
                         paddingLeft: 4,
                         overflow: "hidden",
@@ -213,30 +255,29 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                 </div>
 
                 {/* ── PROGRESS BAR ── */}
-                <div style={{ marginBottom: 20 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                        <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                <div style={{ marginBottom: 28 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                        <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
                             Progresso da Meta
                         </span>
-                        <span style={{ color: "#34d399", fontSize: 20, fontWeight: 800, lineHeight: 1 }}>
-                            {milestone}<span style={{ fontSize: 11 }}>%</span>
+                        <span style={{ color: "#34d399", fontSize: 22, fontWeight: 800, lineHeight: 1 }}>
+                            {milestone}<span style={{ fontSize: 12 }}>%</span>
                         </span>
                     </div>
 
-                    {/* track */}
-                    <div style={{ position: "relative", height: 24, display: "flex", alignItems: "center" }}>
+                    <div style={{ position: "relative", height: 28, display: "flex", alignItems: "center" }}>
                         <div style={{
                             position: "absolute",
                             left: 0, right: 0,
-                            height: 4,
-                            background: "rgba(255,255,255,0.15)",
-                            borderRadius: 2,
+                            height: 5,
+                            background: "rgba(255,255,255,0.12)",
+                            borderRadius: 3,
                         }}>
                             <div style={{
                                 width: `${milestone}%`,
                                 height: "100%",
-                                background: "linear-gradient(90deg, #10b981, #34d399)",
-                                borderRadius: 2,
+                                background: "linear-gradient(90deg, #10b981, #6ee7b7)",
+                                borderRadius: 3,
                             }}/>
                         </div>
                         {([25, 50, 75, 100] as const).map(m => (
@@ -244,8 +285,8 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                                 position: "absolute",
                                 left: `${m}%`,
                                 transform: "translateX(-50%)",
-                                width: 12,
-                                height: 12,
+                                width: 14,
+                                height: 14,
                                 borderRadius: "50%",
                                 background: m <= milestone ? "#34d399" : "rgba(255,255,255,0.2)",
                                 border: `2px solid ${m <= milestone ? "#0d3d24" : "rgba(255,255,255,0.1)"}`,
@@ -254,14 +295,13 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                         ))}
                     </div>
 
-                    {/* labels */}
-                    <div style={{ position: "relative", height: 16, marginTop: 4 }}>
+                    <div style={{ position: "relative", height: 18, marginTop: 6 }}>
                         {([25, 50, 75, 100] as const).map(m => (
                             <span key={m} style={{
                                 position: "absolute",
                                 left: `${m}%`,
                                 transform: "translateX(-50%)",
-                                fontSize: 10,
+                                fontSize: 11,
                                 color: m <= milestone ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.3)",
                                 fontWeight: 500,
                             }}>
@@ -271,20 +311,23 @@ export const MilestoneCard = React.forwardRef<HTMLDivElement, MilestoneCardProps
                     </div>
                 </div>
 
+                {/* spacer to push footer to bottom */}
+                <div style={{ flex: 1 }} />
+
                 {/* ── FOOTER ── */}
                 <div style={{
                     borderTop: "1px solid rgba(255,255,255,0.1)",
-                    paddingTop: 14,
+                    paddingTop: 18,
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-                    gap: 8,
+                    gap: 10,
                 }}>
-                    <span style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, fontWeight: 500 }}>
+                    <span style={{ color: "rgba(255,255,255,0.45)", fontSize: 13, fontWeight: 500 }}>
                         www.juntosnameta.com
                     </span>
-                    <span style={{ color: "rgba(255,255,255,0.25)", fontSize: 11 }}>•</span>
-                    <span style={{ color: "rgba(255,255,255,0.35)", fontSize: 11, fontStyle: "italic" }}>
+                    <span style={{ color: "rgba(255,255,255,0.25)", fontSize: 13 }}>•</span>
+                    <span style={{ color: "rgba(255,255,255,0.35)", fontSize: 13, fontStyle: "italic" }}>
                         compartilhe sua conquista
                     </span>
                 </div>

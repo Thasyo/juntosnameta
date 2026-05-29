@@ -14,6 +14,14 @@ interface MilestoneModalProps {
     milestone: 25 | 50 | 75 | 100;
 }
 
+// Card is 540×960 at pixelRatio 2 → exports 1080×1920 (Instagram Stories)
+const CARD_W = 540;
+const CARD_H = 960;
+// Scale to display in the modal preview without clipping
+const PREVIEW_SCALE = 0.33;
+const PREVIEW_W = Math.round(CARD_W * PREVIEW_SCALE); // ~178px
+const PREVIEW_H = Math.round(CARD_H * PREVIEW_SCALE); // ~317px
+
 export function MilestoneModal({ open, onOpenChange, userName, goalTitle, milestone }: MilestoneModalProps) {
     const cardRef = React.useRef<HTMLDivElement>(null);
     const [exporting, setExporting] = React.useState(false);
@@ -22,7 +30,7 @@ export function MilestoneModal({ open, onOpenChange, userName, goalTitle, milest
         if (!cardRef.current) return null;
         try {
             const dataUrl = await toPng(cardRef.current, {
-                pixelRatio: 2,
+                pixelRatio: 2, // 540×2 = 1080px, 960×2 = 1920px
                 cacheBust: true,
             });
             const res = await fetch(dataUrl);
@@ -38,7 +46,7 @@ export function MilestoneModal({ open, onOpenChange, userName, goalTitle, milest
             const blob = await generateImage();
             if (!blob) { toast.error("Erro ao gerar a imagem."); return; }
 
-            const file = new File([blob], `juntosnameta-${milestone}pct.png`, { type: "image/png" });
+            const file = new File([blob], `juntosnameta-story-${milestone}pct.png`, { type: "image/png" });
 
             if (navigator.share && navigator.canShare?.({ files: [file] })) {
                 await navigator.share({
@@ -62,8 +70,8 @@ export function MilestoneModal({ open, onOpenChange, userName, goalTitle, milest
         try {
             const blob = await generateImage();
             if (!blob) { toast.error("Erro ao gerar a imagem."); return; }
-            downloadBlob(blob, `juntosnameta-${milestone}pct.png`);
-            toast.success("Imagem salva com sucesso!");
+            downloadBlob(blob, `juntosnameta-story-${milestone}pct.png`);
+            toast.success("Imagem salva! Resolução: 1080×1920px (Stories)");
         } finally {
             setExporting(false);
         }
@@ -73,7 +81,10 @@ export function MilestoneModal({ open, onOpenChange, userName, goalTitle, milest
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-sm p-6 flex flex-col items-center gap-4">
                 <div className="flex w-full justify-between items-center">
-                    <h2 className="text-lg font-bold text-slate-900">Marco atingido! 🎉</h2>
+                    <div>
+                        <h2 className="text-lg font-bold text-slate-900">Marco atingido! 🎉</h2>
+                        <p className="text-xs text-slate-400 mt-0.5">Formato Stories · 1080×1920px</p>
+                    </div>
                     <button
                         onClick={() => onOpenChange(false)}
                         className="text-slate-400 hover:text-slate-600 transition-colors"
@@ -83,27 +94,34 @@ export function MilestoneModal({ open, onOpenChange, userName, goalTitle, milest
                 </div>
 
                 <p className="text-sm text-slate-500 text-center -mt-2">
-                    Compartilhe sua conquista nas redes sociais!
+                    Compartilhe sua conquista nos Stories do Instagram!
                 </p>
 
-                {/* card preview — scaled down on screen, full res on export */}
+                {/* story preview — scaled down, rendered at full res for export */}
                 <div style={{
-                    transform: "scale(0.58)",
-                    transformOrigin: "top center",
-                    height: "360px",
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "center",
+                    width: PREVIEW_W,
+                    height: PREVIEW_H,
+                    overflow: "hidden",
+                    borderRadius: 10,
+                    flexShrink: 0,
+                    boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
                 }}>
-                    <MilestoneCard
-                        ref={cardRef}
-                        userName={userName}
-                        goalTitle={goalTitle}
-                        milestone={milestone}
-                    />
+                    <div style={{
+                        transform: `scale(${PREVIEW_SCALE})`,
+                        transformOrigin: "top left",
+                        width: CARD_W,
+                        height: CARD_H,
+                    }}>
+                        <MilestoneCard
+                            ref={cardRef}
+                            userName={userName}
+                            goalTitle={goalTitle}
+                            milestone={milestone}
+                        />
+                    </div>
                 </div>
 
-                <div className="flex gap-3 w-full mt-2">
+                <div className="flex gap-3 w-full mt-1">
                     <Button
                         variant="outline"
                         className="flex-1 gap-2"
